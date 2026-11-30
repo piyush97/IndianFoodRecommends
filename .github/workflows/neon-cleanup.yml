@@ -6,11 +6,12 @@ on:
   pull_request:
     types: [closed]
 
+permissions: {}
+
 jobs:
   delete-branch:
     runs-on: ubuntu-latest
-    # A fork's pull request has no access to secrets; that must not fail the run.
-    continue-on-error: true
+    if: github.event.pull_request.head.repo.full_name == github.repository
     steps:
       # Compute presence without putting the key itself in the environment.
       - name: Check for the Neon API key
@@ -19,9 +20,35 @@ jobs:
           NEON_KEY_PRESENT: ${{ secrets.NEON_API_KEY != '' }}
         run: echo "has_key=$NEON_KEY_PRESENT" >> "$GITHUB_OUTPUT"
       - name: Delete the PR's Neon branch
-        if: github.event.pull_request.head.repo.full_name == github.repository && steps.neon-key.outputs.has_key == 'true'
-        uses: neondatabase/delete-branch-action@v3
-        with:
-          project_id: ${{ vars.NEON_PROJECT_ID }}
-          branch: pr-${{ github.event.number }}
-          api_key: ${{ secrets.NEON_API_KEY }}
+        if: steps.neon-key.outputs.has_key == 'true'
+        shell: bash
+        env:
+          NEON_PROJECT_ID: ${{ vars.NEON_PROJECT_ID }}
+          NEON_BRANCH: pr-${{ github.event.number }}
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+        run: |
+          branches="https://console.neon.tech/api/v2/projects/${NEON_PROJECT_ID:?}/branches"
+          auth="Authorization: Bearer $NEON_API_KEY"
+          page_args=()
+          while true; do
+            page=$(curl -fsS --max-time 30 -H "$auth" -G "$branches" \
+              --data-urlencode "search=$NEON_BRANCH" "${page_args[@]}")
+            id=$(jq -r --arg name "$NEON_BRANCH" '.branches[] | select(.name == $name) | .id' <<< "$page")
+            [[ -n "$id" ]] && break
+            cursor=$(jq -r '.pagination.next // empty' <<< "$page")
+            if [[ -z "$cursor" ]]; then
+              echo "Neon branch $NEON_BRANCH is already absent."
+              exit 0
+            fi
+            page_args=(--data-urlencode "cursor=$cursor")
+          done
+          if [[ ! "$id" =~ ^br-[a-z0-9-]+$ ]]; then
+            echo '::error::Unexpected Neon branch ID.'
+            exit 1
+          fi
+          status=$(curl -sS --max-time 30 -o /dev/null -w '%{http_code}' \
+            -H "$auth" -X DELETE "$branches/$id")
+          if [[ "$status" != 2* && "$status" != 404 ]]; then
+            echo "::error::Neon could not delete $NEON_BRANCH (HTTP $status)."
+            exit 1
+          fi
