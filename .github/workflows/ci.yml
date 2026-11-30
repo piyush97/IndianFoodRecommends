@@ -79,12 +79,14 @@ jobs:
       - run: pnpm db:migrate
       # Same migrations against a Neon branch of production (real rows, real
       # extensions), so a NOT NULL or type change that only breaks on data fails here.
-      # The branch is deleted when the PR closes (neon-cleanup.yml).
+      # Cleanup runs on close. Expiration covers branches created after cleanup ran.
       # Compute presence without putting the key itself in the environment.
       - id: neon-key
         env:
           NEON_KEY_PRESENT: ${{ secrets.NEON_API_KEY != '' }}
-        run: echo "has_key=$NEON_KEY_PRESENT" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "has_key=$NEON_KEY_PRESENT" >> "$GITHUB_OUTPUT"
+          date -u -d '+24 hours' '+expires_at=%Y-%m-%dT%H:%M:%SZ' >> "$GITHUB_OUTPUT"
       - id: neon
         if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && steps.neon-key.outputs.has_key == 'true'
         uses: neondatabase/create-branch-action@v6
@@ -92,6 +94,7 @@ jobs:
           project_id: ${{ vars.NEON_PROJECT_ID }}
           branch_name: pr-${{ github.event.number }}
           api_key: ${{ secrets.NEON_API_KEY }}
+          expires_at: ${{ steps.neon-key.outputs.expires_at }}
       - if: steps.neon.outcome == 'success'
         run: pnpm db:migrate
         env:
