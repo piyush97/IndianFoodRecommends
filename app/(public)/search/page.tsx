@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { after } from "next/server";
 import { Suspense } from "react";
+import { HeaderSearch } from "../../../components/HeaderSearch";
+import { SearchBar } from "../../../components/SearchBar";
 import { DietFilter } from "../../../components/DietFilter";
 import { FilterGroup, Segment } from "../../../components/FilterGroup";
 import { PickList } from "../../../components/PickList";
@@ -28,10 +30,16 @@ const link =
   "flex min-h-12 items-center justify-between gap-3 border-b border-line py-2 font-semibold no-underline hover:underline";
 
 export default function SearchPage({ searchParams }: Props) {
+  // The header has a search icon, not a box (wayfinder #157), so the box lives on this page.
   return (
-    <Suspense fallback={<Skeleton />}>
-      <Results searchParams={searchParams} />
-    </Suspense>
+    <>
+      <Suspense fallback={<SearchBar />}>
+        <HeaderSearch />
+      </Suspense>
+      <Suspense fallback={<Skeleton />}>
+        <Results searchParams={searchParams} />
+      </Suspense>
+    </>
   );
 }
 

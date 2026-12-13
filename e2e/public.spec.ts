@@ -98,6 +98,8 @@ test("the current city's tab is marked and the site ships its own icons and mani
   request,
 }) => {
   await page.goto("/delhi");
+  // The header names the city; its button opens every city as a grid (wayfinder #157).
+  await page.getByRole("button", { name: /^Delhi.*change city$/ }).click();
   const tabs = page.getByRole("navigation", { name: "Cities" });
   await expect(tabs.getByRole("link", { name: /^Delhi/ })).toHaveAttribute("aria-current", "page");
   await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", "#f2eee5");
