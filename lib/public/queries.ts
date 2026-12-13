@@ -286,11 +286,20 @@ export type AgreeCreator = PickCard["creators"][number] & {
 export async function getAgree(db: Db, citySlug: string, now = new Date()) {
   const city = await findCity(db, citySlug);
   if (!city) return null;
-  const all = await visibleRows(db, {}, eq(schema.places.cityId, city.id));
-  const creatorsAt = new Map<string, Set<string>>();
-  for (const r of all)
-    creatorsAt.set(r.placeSlug, (creatorsAt.get(r.placeSlug) ?? new Set()).add(r.creatorSlug));
-  const rows = all.filter((r) => creatorsAt.get(r.placeSlug)!.size >= 2);
+  // Only places two or more creators picked: the database drops the rest, since this page is
+  // 110 KB of a city's 567 KB of rows and every byte read counts against Neon's network transfer.
+  // The subquery repeats the visibleRows filter; change both together.
+  const rows = await visibleRows(
+    db,
+    {},
+    eq(schema.places.cityId, city.id),
+    sql`${schema.places.id} in (
+      select r2.place_id from recommendations r2
+      join sources s2 on s2.id = r2.source_id
+      join creators c2 on c2.id = s2.creator_id
+      where r2.status = 'approved' and c2.opted_out = false and r2.dish_id is not null
+      group by r2.place_id having count(distinct s2.creator_id) >= 2)`,
+  );
   const cards = (await cardsWithFlags(db, rows, now)).sort(
     (a, b) => b.creators.length - a.creators.length || compareCards(a, b),
   );
