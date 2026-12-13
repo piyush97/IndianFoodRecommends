@@ -3,6 +3,7 @@ import { db } from "./db";
 import {
   couldBeAPage,
   isKnownPath,
+  redirectFor,
   loadFingerprint,
   loadIndex,
   type PathIndex,
@@ -64,7 +65,7 @@ export async function proxy(request: NextRequest, event: NextFetchEvent) {
     if (listed || !couldBeAPage(segments)) {
       event.waitUntil(refresh());
       return listed
-        ? NextResponse.next()
+        ? pass(request, segments, cached.index)
         : NextResponse.rewrite(new URL("/404", request.url), { status: 404 });
     }
   }
@@ -73,8 +74,15 @@ export async function proxy(request: NextRequest, event: NextFetchEvent) {
   // A new page can appear between refreshes; recheck once before answering 404.
   // Only a URL shaped like a page can have appeared since the last check; junk never reloads anything.
   if (!isKnownPath(segments, known) && couldBeAPage(segments)) known = await index(true);
-  if (!known || isKnownPath(segments, known)) return NextResponse.next();
+  if (!known) return NextResponse.next();
+  if (isKnownPath(segments, known)) return pass(request, segments, known);
   return NextResponse.rewrite(new URL("/404", request.url), { status: 404 });
+}
+
+/** A known path renders, except a merged place's old URL, which moves for good (308). */
+function pass(request: NextRequest, segments: string[], known: PathIndex) {
+  const target = redirectFor(segments, known);
+  return target ? NextResponse.redirect(new URL(target, request.url), 308) : NextResponse.next();
 }
 
 export const config = { matcher: ["/((?!_next/|api/|admin|.*\\..*).*)"] };

@@ -208,6 +208,16 @@ export async function mergePlaces(db: Db, fromId: number, intoId: number): Promi
         .values({ placeId: intoId, alias: alias })
         .onConflictDoNothing();
     }
+    // The merged record's URL keeps working: it and any URL already pointing at it redirect to
+    // the place that stays. Inserted before the delete, which would cascade them away.
+    await tx
+      .update(schema.placeRedirects)
+      .set({ placeId: intoId })
+      .where(eq(schema.placeRedirects.placeId, fromId));
+    await tx
+      .insert(schema.placeRedirects)
+      .values({ oldSlug: from.slug, placeId: intoId })
+      .onConflictDoUpdate({ target: schema.placeRedirects.oldSlug, set: { placeId: intoId } });
     await tx.delete(schema.places).where(eq(schema.places.id, fromId));
   });
 }

@@ -57,4 +57,13 @@ describeDb("loadFingerprint", () => {
     await db.update(recs).set({ status: "approved" }).where(eq(recs.tsSeconds, 2));
     expect(await loadFingerprint(db)).not.toBe(before);
   });
+
+  it("changes when a place is merged and lists the old URL as a redirect", async () => {
+    const before = await loadFingerprint(db);
+    await db.insert(schema.placeRedirects).values({ oldSlug: "a-old", placeId: 1 });
+    expect(await loadFingerprint(db)).not.toBe(before);
+    const index = await loadIndex(db);
+    expect(index.redirects?.get("delhi/a-old")).toBe("a");
+    expect(index.places.has("delhi/a")).toBe(true);
+  });
 });

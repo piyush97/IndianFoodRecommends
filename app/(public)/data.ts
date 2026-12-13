@@ -14,6 +14,7 @@ import {
   getPlace,
   listActiveCities,
   listCreators,
+  placeRedirect,
 } from "../../lib/public/queries";
 
 // Cached reads for public pages. Every entry carries the `public` tag so the
@@ -64,6 +65,13 @@ export async function cachedPlace(city: string, slug: string) {
   cacheLife("hours");
   cacheTag("public", `city:${city}`, `place:${slug}`);
   return getPlace(db, city, slug);
+}
+
+export async function cachedPlaceRedirect(city: string, slug: string) {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("public", `city:${city}`, `place:${slug}`);
+  return placeRedirect(db, city, slug);
 }
 
 export async function cachedCreator(slug: string, dish?: string) {

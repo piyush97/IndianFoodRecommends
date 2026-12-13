@@ -141,6 +141,13 @@
       "when": 1795288402846,
       "tag": "0019_nostalgic_silver_fox",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1797204452917,
+      "tag": "0020_place_redirects",
+      "breakpoints": true
     }
   ]
 }

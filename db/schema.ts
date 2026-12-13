@@ -240,6 +240,18 @@ export const recommendations = pgTable(
   ],
 );
 
+/**
+ * Old place URLs after a Duplicate place merge: the merged record's slug now points at the place
+ * that stayed, so links in videos, search results and saved lists redirect instead of 404ing.
+ */
+export const placeRedirects = pgTable("place_redirects", {
+  oldSlug: text("old_slug").primaryKey(),
+  placeId: integer("place_id")
+    .notNull()
+    .references(() => places.id, { onDelete: "cascade" }),
+  createdAt,
+});
+
 export const placeAliases = pgTable(
   "place_aliases",
   {

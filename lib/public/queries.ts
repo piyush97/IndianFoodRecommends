@@ -582,3 +582,14 @@ export async function getCreator(db: Db, slug: string, dishSlug?: string, now = 
     total: rows.length,
   };
 }
+
+/** Where a merged place's old URL now points: the kept place's slug, in the same city. */
+export async function placeRedirect(db: Db, citySlug: string, oldSlug: string) {
+  const [row] = await db
+    .select({ slug: schema.places.slug })
+    .from(schema.placeRedirects)
+    .innerJoin(schema.places, eq(schema.places.id, schema.placeRedirects.placeId))
+    .innerJoin(schema.cities, eq(schema.cities.id, schema.places.cityId))
+    .where(and(eq(schema.placeRedirects.oldSlug, oldSlug), eq(schema.cities.slug, citySlug)));
+  return row?.slug ?? null;
+}

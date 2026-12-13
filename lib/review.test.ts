@@ -2,6 +2,7 @@ import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
 import { schema, type Db } from "../db";
 import { testDb, truncateAll } from "../db/test-db";
+import { placeRedirect } from "./public/queries";
 import {
   addManualRecommendation,
   approveRecommendation,
@@ -157,6 +158,23 @@ describeDb("review operations", () => {
     expect((await db.select().from(schema.places)).map((p) => p.id)).toEqual([into.id]);
     const aliases = await db.select().from(schema.placeAliases);
     expect(aliases.map((a) => a.alias)).toContain("Chachey Di Hatti");
+  });
+
+  it("keeps a merged place's old URL working, including URLs that already pointed at it", async () => {
+    const mk = async (slug: string) =>
+      (await db.insert(schema.places).values({ slug, name: slug, cityId: 1 }).returning())[0]!;
+    const oldest = await mk("sitaram-diwanchand");
+    const middle = await mk("sita-ram-diwan-chand-2");
+    const kept = await mk("sita-ram-diwan-chand");
+
+    await mergePlaces(db, oldest.id, middle.id);
+    await mergePlaces(db, middle.id, kept.id);
+
+    const city = (await db.select().from(schema.cities).where(eq(schema.cities.id, 1)))[0]!.slug;
+    expect(await placeRedirect(db, city, "sitaram-diwanchand")).toBe("sita-ram-diwan-chand");
+    expect(await placeRedirect(db, city, "sita-ram-diwan-chand-2")).toBe("sita-ram-diwan-chand");
+    expect(await placeRedirect(db, city, "never-existed")).toBeNull();
+    expect(await placeRedirect(db, "some-other-city", "sitaram-diwanchand")).toBeNull();
   });
 
   it("adds a manual Instagram pick as approved with its own source", async () => {
