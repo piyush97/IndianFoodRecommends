@@ -18,6 +18,11 @@ import {
 
 // Cached reads for public pages. Every entry carries the `public` tag so the
 // worker can refresh everything after a run with one revalidateTag call.
+//
+// The big per-city reads use `"use cache: remote"`: `"use cache"` keeps entries in each serverless
+// instance's memory, so every cold instance re-read them from Neon (hundreds of KB each, billed
+// as network transfer). A remote entry is shared by all instances. The small per-page reads
+// (one place, one dish, one creator) stay in memory: a remote lookup would cost more than they do.
 
 export async function cachedCities() {
   "use cache";
@@ -27,21 +32,21 @@ export async function cachedCities() {
 }
 
 export async function cachedHome(city: string) {
-  "use cache";
+  "use cache: remote";
   cacheLife("hours");
   cacheTag("public", `city:${city}`);
   return getHome(db, city);
 }
 
 export async function cachedCity(city: string, diet?: DietFilter) {
-  "use cache";
+  "use cache: remote";
   cacheLife("hours");
   cacheTag("public", `city:${city}`);
   return getCity(db, city, undefined, diet);
 }
 
 export async function cachedAgree(city: string) {
-  "use cache";
+  "use cache: remote";
   cacheLife("hours");
   cacheTag("public", `city:${city}`);
   return getAgree(db, city);
@@ -75,7 +80,7 @@ export async function cachedCreators() {
 }
 
 export async function cachedAreas(city: string) {
-  "use cache";
+  "use cache: remote";
   cacheLife("hours");
   cacheTag("public", `city:${city}`);
   return listAreas(db, city);
@@ -111,7 +116,7 @@ export async function cachedList(slugs: string[]) {
 }
 
 export async function cachedAllCards() {
-  "use cache";
+  "use cache: remote";
   cacheLife("hours");
   cacheTag("public");
   return getAllCards(db);

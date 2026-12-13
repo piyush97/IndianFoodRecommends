@@ -6,7 +6,7 @@ import { absoluteUrl } from "../lib/seo/site";
 import { sitemapPaths } from "../lib/seo/sitemap";
 
 async function cachedPaths() {
-  "use cache";
+  "use cache: remote";
   cacheLife("hours");
   cacheTag("public");
   return sitemapPaths(db);

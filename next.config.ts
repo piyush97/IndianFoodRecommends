@@ -39,6 +39,14 @@ const nextConfig: NextConfig = {
           { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
         ],
       },
+      {
+        // Generated from the database on request. Without this the CDN never kept it, so every
+        // crawler visit re-read ~360 KB from Neon. The worker's daily run is the only thing that changes it.
+        source: "/sitemap.xml",
+        headers: [
+          { key: "Cache-Control", value: "public, s-maxage=3600, stale-while-revalidate=86400" },
+        ],
+      },
     ];
   },
 };
