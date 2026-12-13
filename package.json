@@ -30,7 +30,8 @@
     "format:check": "prettier --check .",
     "e2e": "playwright test",
     "e2e:seed": "tsx e2e/seed.ts",
-    "eval:area": "vitest run eval/area-eval.test.ts"
+    "eval:area": "vitest run eval/area-eval.test.ts",
+    "egress": "tsx scripts/egress-report.mts"
   },
   "dependencies": {
     "@opentelemetry/api": "^1.9.1",

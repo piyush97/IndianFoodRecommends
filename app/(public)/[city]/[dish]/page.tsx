@@ -7,8 +7,6 @@ import { Suspense } from "react";
 import { ShareButton } from "../../../../components/ShareButton";
 import { absoluteUrl } from "../../../../lib/seo/site";
 import { ListMapToggle } from "../../../../components/ListMapToggle";
-import { mapPoints } from "../../../../components/map-points";
-import { NearMeList } from "../../../../components/NearMeList";
 import { Skeleton } from "../../../../components/Skeleton";
 import { cachedDish } from "../../data";
 
@@ -73,17 +71,12 @@ async function Dish({ params }: { params: Params }) {
       </PageHead>
       <ListMapToggle
         citySlug={data.city.slug}
-        points={mapPoints(data.places)}
         cards={data.places}
         filter={{ dish: data.dish.slug }}
-        list={
-          <NearMeList
-            headingLevel={2}
-            citySlug={data.city.slug}
-            cards={data.places}
-            emptyText={`No picks yet for ${data.dish.name} in ${data.city.name}.`}
-          />
-        }
+        nearMe={{
+          headingLevel: 2,
+          emptyText: `No picks yet for ${data.dish.name} in ${data.city.name}.`,
+        }}
       />
     </>
   );
