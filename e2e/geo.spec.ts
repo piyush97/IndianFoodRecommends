@@ -55,16 +55,22 @@ test("viewport endpoint filters coordinates and validates its input", async ({ r
 
 test("map viewport search is keyboard reachable and keeps the list in sync", async ({ page }) => {
   await page.goto("/delhi");
-  await page.getByRole("button", { name: "Map", exact: true }).click();
+  // The map is open by default (wayfinder #158); the list sits under it.
+  await expect(page.getByRole("button", { name: "Map", exact: true })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
   const search = page.getByRole("button", { name: "Search this area", exact: true });
   await expect(search).toBeEnabled();
   await search.focus();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("status").filter({ hasText: /picks in view/ })).toBeVisible();
-  await page.getByRole("button", { name: "List", exact: true }).click();
   await expect(page.getByRole("link", { name: "Chache Di Hatti", exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Reset map search" }).click();
-  await expect(page.getByRole("button", { name: "Reset map search" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Show the whole city again" }).click();
+  await expect(page.getByRole("button", { name: "Show the whole city again" })).toHaveCount(0);
+  await page.getByRole("button", { name: "List", exact: true }).click();
+  await expect(page.getByRole("region", { name: /Map of places/ })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Chache Di Hatti", exact: true })).toBeVisible();
 });
 
 test("city density toggles stored cells and large maps request vector tiles", async ({ page }) => {
@@ -110,7 +116,7 @@ test("agree page shows the live count and an empty state when no place has two c
   page,
 }) => {
   await page.goto("/delhi");
-  await page.getByRole("link", { name: "Places more than one creator picked in Delhi" }).click();
+  await page.getByRole("link", { name: "Places several creators agree on" }).click();
   await expect(page).toHaveURL(/\/delhi\/agree$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "0 Delhi places that more than one food creator recommends",
@@ -125,7 +131,8 @@ test("neighbourhood page remains accessible at mobile size and 200 percent zoom"
 }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto("/delhi/area/kamla-nagar");
-  const results = await new AxeBuilder({ page }).analyze();
+  // Pins are exempt from target spacing: each one is also a full-size row in the list (WCAG 2.5.8).
+  const results = await new AxeBuilder({ page }).exclude(".maplibregl-marker").analyze();
   expect(
     results.violations.filter((v) => v.impact === "serious" || v.impact === "critical"),
   ).toEqual([]);

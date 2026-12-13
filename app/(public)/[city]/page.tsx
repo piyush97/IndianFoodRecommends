@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { DishRow } from "../../../components/DishRow";
+import { ChipRow } from "../../../components/ChipRow";
 import { ListMapToggle } from "../../../components/ListMapToggle";
 import { DietFilter } from "../../../components/DietFilter";
 import { PageHead } from "../../../components/PageHead";
@@ -54,10 +54,20 @@ async function City({
         title={`Food vlogger picks in ${data.city.name}`}
         sub={`${data.places.length} ${data.places.length === 1 ? "place" : "places"}, ranked by how many creators picked each one`}
       />
-      <DietFilter
-        current={diet}
-        href={(d) => (d ? `/${data.city.slug}?diet=${d}` : `/${data.city.slug}`)}
-      />
+      {/* Wayfinder #158: what to eat and where, as one line each, before the ranked places. */}
+      {data.dishes.length > 0 && (
+        <section className="flex flex-col gap-1">
+          <h2 className="text-sm font-semibold">What are you craving?</h2>
+          <ChipRow
+            label={`Dishes in ${data.city.name}`}
+            items={data.dishes.map((d) => ({
+              href: `/${slug}/${d.slug}`,
+              name: d.name,
+              count: d.picks,
+            }))}
+          />
+        </section>
+      )}
       <section className="flex flex-col gap-3">
         <h2 className="type-lid border-b-2 border-ink pb-2 text-[1.75rem]">Most picked places</h2>
         <ListMapToggle
@@ -66,39 +76,42 @@ async function City({
           cards={data.places}
           filter={{ diet }}
           heatmap={!diet}
+          toolbar={
+            <DietFilter
+              compact
+              current={diet}
+              href={(d) => (d ? `/${data.city.slug}?diet=${d}` : `/${data.city.slug}`)}
+            />
+          }
           nearMe={{
             emptyText: `No ${diet ? `${diet} ` : ""}picks yet for ${data.city.name}.`,
+            moreHref: diet ? undefined : `/${slug}/page/2`,
           }}
         />
       </section>
-      {data.dishes.length > 0 && (
-        <section className="flex flex-col gap-2">
-          <h2 className="type-lid border-b-2 border-ink pb-2 text-[1.75rem]">By dish</h2>
-          <DishRow citySlug={data.city.slug} cityName={data.city.name} dishes={data.dishes} />
-        </section>
-      )}
-      <Link className="btn btn-line self-start" href={`/${slug}/walks`}>
-        Food walks in {data.city.name}
-      </Link>
-      <Link className="btn btn-line self-start" href={`/${slug}/agree`}>
-        Places more than one creator picked in {data.city.name}
-      </Link>
       {areas.length > 0 && (
-        <section className="flex flex-col gap-2">
-          <h2 className="type-lid border-b-2 border-ink pb-2 text-[1.75rem]">By neighbourhood</h2>
-          <nav aria-label="Neighbourhoods" className="flex flex-wrap gap-x-4 gap-y-1">
-            {areas.map((a) => (
-              <Link
-                className="inline-flex min-h-11 items-center underline"
-                key={a.slug}
-                href={`/${slug}/area/${a.slug}`}
-              >
-                {a.name}
-              </Link>
-            ))}
-          </nav>
+        <section className="flex flex-col gap-1">
+          <h2 className="text-sm font-semibold">Neighbourhoods</h2>
+          <ChipRow
+            label={`Neighbourhoods in ${data.city.name}`}
+            items={areas.map((a) => ({ href: `/${slug}/area/${a.slug}`, name: a.name }))}
+          />
         </section>
       )}
+      <nav aria-label={`More in ${data.city.name}`} className="flex flex-wrap gap-x-5">
+        <Link
+          className="inline-flex min-h-11 items-center font-semibold underline"
+          href={`/${slug}/agree`}
+        >
+          Places several creators agree on
+        </Link>
+        <Link
+          className="inline-flex min-h-11 items-center font-semibold underline"
+          href={`/${slug}/walks`}
+        >
+          Food walks
+        </Link>
+      </nav>
     </>
   );
 }

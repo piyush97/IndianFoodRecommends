@@ -267,7 +267,12 @@ export async function getHome(db: Db, citySlug: string, now = new Date(), diet?:
   const picks = await cityPicks(db, citySlug, now, diet);
   if (!picks) return null;
   const { ranked, ...home } = picks;
-  return { ...home, top: ranked.slice(0, 6), agreeCount: ranked.filter(isAgreed).length };
+  return {
+    ...home,
+    top: ranked.slice(0, 6),
+    places: ranked.length,
+    agreeCount: ranked.filter(isAgreed).length,
+  };
 }
 
 /** Headline for `/[city]/agree`; `n` is the live count of agreed places. */
@@ -576,4 +581,15 @@ export async function getCreator(db: Db, slug: string, dishSlug?: string, now = 
     picks: await cardsWithFlags(db, shown, now),
     total: rows.length,
   };
+}
+
+/** Where a merged place's old URL now points: the kept place's slug, in the same city. */
+export async function placeRedirect(db: Db, citySlug: string, oldSlug: string) {
+  const [row] = await db
+    .select({ slug: schema.places.slug })
+    .from(schema.placeRedirects)
+    .innerJoin(schema.places, eq(schema.places.id, schema.placeRedirects.placeId))
+    .innerJoin(schema.cities, eq(schema.cities.id, schema.places.cityId))
+    .where(and(eq(schema.placeRedirects.oldSlug, oldSlug), eq(schema.cities.slug, citySlug)));
+  return row?.slug ?? null;
 }

@@ -5,7 +5,7 @@ import { PageHead } from "../../../../../components/PageHead";
 import { ArrowIcon } from "../../../../../components/PickList";
 import { JsonLd } from "../../../../../components/JsonLd";
 import { restaurantLd } from "../../../../../lib/seo/jsonld";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { Suspense } from "react";
 import { SaveButton } from "../../../../../components/SaveButton";
 import { ShareButton } from "../../../../../components/ShareButton";
@@ -25,7 +25,7 @@ import {
 } from "../../../../../lib/public/links";
 import { GoogleRating } from "../../../../../components/GoogleRating";
 import { OpenStatus } from "../../../../../components/OpenStatus";
-import { cachedPlace } from "../../../data";
+import { cachedPlace, cachedPlaceRedirect } from "../../../data";
 
 type Params = PageProps<"/[city]/place/[slug]">["params"];
 
@@ -59,7 +59,12 @@ export default function PlacePage({ params }: PageProps<"/[city]/place/[slug]">)
 async function Place({ params }: { params: Params }) {
   const { city, slug } = await params;
   const data = await cachedPlace(city, slug);
-  if (!data) notFound();
+  if (!data) {
+    // A Duplicate place merged into another keeps its old URL as a permanent redirect.
+    const moved = await cachedPlaceRedirect(city, slug);
+    if (moved) permanentRedirect(`/${city}/place/${moved}`);
+    notFound();
+  }
   const { place } = data;
   const directions = directionsUrl({ ...place, city: data.city.name });
   const vloggers = new Set(data.proofs.map((p) => p.creator.slug)).size;

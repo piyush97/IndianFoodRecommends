@@ -1,44 +1,35 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { CityTabs, CurrentCityTabs } from "../../components/CityTabs";
-import { HeaderSearch } from "../../components/HeaderSearch";
+import { CityPicker, CurrentCityPicker } from "../../components/CityPicker";
 import { ListLink } from "../../components/ListLink";
-import { SearchBar } from "../../components/SearchBar";
 import { cachedCities } from "./data";
 
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
   const optOut = process.env.NEXT_PUBLIC_OPTOUT_EMAIL;
   return (
     <>
-      <header className="flex flex-col gap-3 pt-4 pb-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      {/* Wayfinder #157: one row for the name, search and My list; one for the city. */}
+      <header className="flex flex-col gap-1 pt-2 pb-2">
+        <div className="flex flex-wrap items-center justify-between gap-x-2">
           <Link
             href="/"
             className="type-lid min-h-11 content-center text-lg leading-none no-underline sm:text-xl"
           >
             Indian Food <span className="text-accent">Recommends</span>
           </Link>
-          <div className="flex flex-wrap items-center gap-x-4">
-            <ListLink />
+          <div className="flex items-center gap-x-1">
             <Link
-              href="/submit"
-              className="min-h-11 shrink-0 content-center text-sm font-semibold whitespace-nowrap underline decoration-line underline-offset-4 hover:decoration-ink"
+              href="/search"
+              className="inline-grid size-11 shrink-0 place-items-center rounded-[var(--radius-step)] hover:bg-cloth"
             >
-              Suggest a pick
+              <SearchIcon />
+              <span className="sr-only">Search</span>
             </Link>
+            <ListLink />
           </div>
         </div>
-        <Suspense
-          fallback={
-            <fieldset disabled aria-busy="true" aria-label="Loading search">
-              <SearchBar />
-            </fieldset>
-          }
-        >
-          <HeaderSearch />
-        </Suspense>
-        <Suspense fallback={<CityTabs active={[]} />}>
+        <Suspense fallback={<CityPicker active={[]} />}>
           <CityNav />
         </Suspense>
       </header>
@@ -76,5 +67,14 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
 /** Cities with picks are links; the rest of the registry shows as "soon". */
 async function CityNav() {
   await connection();
-  return <CurrentCityTabs active={(await cachedCities()).map((c) => c.slug)} />;
+  return <CurrentCityPicker active={(await cachedCities()).map((c) => c.slug)} />;
+}
+
+function SearchIcon() {
+  return (
+    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none">
+      <circle cx="8.5" cy="8.5" r="5.75" stroke="currentColor" strokeWidth="2" />
+      <path d="m13 13 4.5 4.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  );
 }

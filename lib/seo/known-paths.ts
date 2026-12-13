@@ -21,6 +21,8 @@ export type PathIndex = {
   creators: Set<string>;
   areas: Set<string>;
   walks?: Set<string>;
+  /** "city/old-slug" of a merged Duplicate place, to the slug of the place that stayed. */
+  redirects?: Map<string, string>;
 };
 
 /**
@@ -33,6 +35,7 @@ export async function loadFingerprint(db: Db): Promise<string> {
   const rows = (await db.execute(sql`
     select concat_ws(':',
       (select count(*) || '/' || coalesce(max(id), 0) from places),
+      (select count(*) || '/' || coalesce(sum(place_id), 0) from place_redirects),
       (select count(*) || '/' || coalesce(sum(id), 0) from recommendations where status = 'approved'),
       (select count(*) || '/' || coalesce(max(id), 0) from dishes),
       (select count(*) || '/' || coalesce(max(id), 0) from creators),
@@ -46,21 +49,27 @@ export async function loadFingerprint(db: Db): Promise<string> {
 
 export async function loadIndex(db: Db): Promise<PathIndex> {
   const rows = (await db.execute(sql`
-    select 'place' as kind, ci.slug || '/' || p.slug as slug
+    select 'place' as kind, ci.slug || '/' || p.slug as slug, null as target
     from places p join cities ci on ci.id = p.city_id
     where exists (select 1 from recommendations r where r.place_id = p.id and r.status = 'approved')
     union
-    select 'dish', ci.slug || '/' || d.slug
+    select 'dish', ci.slug || '/' || d.slug, null
     from recommendations r
     join places p on p.id = r.place_id
     join cities ci on ci.id = p.city_id
     join dishes d on d.id = r.dish_id
     where r.status = 'approved'
     union
-    select 'creator', slug from creators
-    union select 'area',ci.slug || '/' || a.slug from areas a join cities ci on ci.id=a.city_id
-    union select 'walk',ci.slug || '/' || w.slug from food_walks w join cities ci on ci.id=w.city_id
-  `)) as unknown as { kind: "place" | "dish" | "creator" | "area" | "walk"; slug: string }[];
+    select 'creator', slug, null from creators
+    union select 'area',ci.slug || '/' || a.slug, null from areas a join cities ci on ci.id=a.city_id
+    union select 'walk',ci.slug || '/' || w.slug, null from food_walks w join cities ci on ci.id=w.city_id
+    union select 'redirect', ci.slug || '/' || pr.old_slug, p.slug
+    from place_redirects pr join places p on p.id = pr.place_id join cities ci on ci.id = p.city_id
+  `)) as unknown as {
+    kind: "place" | "dish" | "creator" | "area" | "walk" | "redirect";
+    slug: string;
+    target: string | null;
+  }[];
   const index: PathIndex = {
     places: new Set(),
     dishes: new Set(),
@@ -75,7 +84,11 @@ export async function loadIndex(db: Db): Promise<PathIndex> {
     area: index.areas,
     walk: index.walks!,
   };
-  for (const { kind, slug } of rows) bucket[kind].add(slug);
+  index.redirects = new Map();
+  for (const { kind, slug, target } of rows) {
+    if (kind === "redirect") index.redirects.set(slug, target!);
+    else bucket[kind].add(slug);
+  }
   return index;
 }
 
@@ -91,9 +104,12 @@ export function isKnownPath(segments: string[], index: PathIndex): boolean {
   if (!cityBySlug(a)) return false;
   if (segments.length === 1) return true;
   if (segments.length === 2) return b === "walks" || b === "agree" || index.dishes.has(`${a}/${b}`);
-  if (segments.length === 3 && b === "place") return index.places.has(`${a}/${c}`);
+  if (segments.length === 3 && b === "place")
+    return index.places.has(`${a}/${c}`) || (index.redirects?.has(`${a}/${c}`) ?? false);
   if (segments.length === 3 && b === "area") return index.areas.has(`${a}/${c}`);
   if (segments.length === 3 && b === "walk") return index.walks?.has(`${a}/${c}`) ?? false;
+  // More of the city's ranked list (/delhi/page/2); the page itself 404s past the last one.
+  if (segments.length === 3 && b === "page") return /^(?:[2-9]|[1-9]\d+)$/.test(c ?? "");
   return false;
 }
 
@@ -114,4 +130,12 @@ const ANY_PAGE: PathIndex = {
  */
 export function couldBeAPage(segments: string[]): boolean {
   return isKnownPath(segments, ANY_PAGE);
+}
+
+/** Where a merged place's old URL now lives (/delhi/place/kept-slug), or null. */
+export function redirectFor(segments: string[], index: PathIndex): string | null {
+  const [a, b, c] = segments;
+  if (segments.length !== 3 || b !== "place") return null;
+  const target = index.redirects?.get(`${a}/${c}`);
+  return target ? `/${a}/place/${target}` : null;
 }

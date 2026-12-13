@@ -1,18 +1,27 @@
 import Link from "next/link";
 import { cityBySlug } from "../lib/cities";
-import { directionsUrl, formatTs, sourceUrl } from "../lib/public/links";
+import { directionsUrl } from "../lib/public/links";
 import type { PickCard } from "../lib/public/queries";
 import { CreatorAvatar } from "./CreatorAvatar";
-import { LidCode } from "./LidCode";
+import { ROUTE } from "./LidCode";
 import { SaveButton } from "./SaveButton";
-import { TrustNotes } from "./TrustNotes";
+import { trustNotes } from "./TrustNotes";
 
+/**
+ * The compact place row (variant E, wayfinder #156). One row is one link to the place page; the
+ * only other control is Directions. The slim lid tile carries the Creator count in the city's
+ * colour, the faces show who picked it, and Watch, Save and the full creator list live on the
+ * place page. Alerts (closed, reported) still show here: they change whether you should go.
+ */
 export function PickList({
   cards,
   emptyText,
   numbered = true,
   headingLevel = 3,
   distanceLabel = "from area centre",
+  showDishes = true,
+  saveable = false,
+  firstRank = 1,
 }: {
   cards: PickCard[];
   emptyText: string;
@@ -21,8 +30,13 @@ export function PickList({
   headingLevel?: 2 | 3;
   /** Where `distanceM` is measured from. */
   distanceLabel?: string;
+  /** False on a dish page, where every row would repeat the same dish. */
+  showDishes?: boolean;
+  /** My list keeps Save on each row so people can take places off it. */
+  saveable?: boolean;
+  /** Rank of the first row, for later pages of a ranked list (/delhi/page/2 starts at No.21). */
+  firstRank?: number;
 }) {
-  const Heading = headingLevel === 2 ? "h2" : "h3";
   if (cards.length === 0) {
     return (
       <p className="border-y border-line py-6 text-muted" role="status">
@@ -30,106 +44,139 @@ export function PickList({
       </p>
     );
   }
-
   return (
     <ol className="border-t-2 border-ink">
-      {cards.map((card, i) => {
-        const directions = directionsUrl({
-          name: card.placeName,
-          locality: card.locality,
-          city: cityBySlug(card.citySlug)?.name ?? card.citySlug,
-          lat: card.lat,
-          lng: card.lng,
-          approx: card.approx,
-        });
-        const ts = formatTs(card.proof.tsSeconds);
-        const n = card.creators.length;
-        const platform = card.proof.platform === "youtube" ? "YouTube" : "Instagram";
-        return (
-          <li key={`${card.citySlug}-${card.placeSlug}`} className="border-b border-line py-4">
-            <div className="flex items-start gap-3">
-              <div className="min-w-0 flex-1">
-                <Heading className="type-lid text-[1.65rem]">
-                  {numbered && (
-                    <span className="mr-2 align-[0.18em] text-sm text-muted tabular-nums">
-                      No.{i + 1}
-                    </span>
-                  )}
-                  <Link
-                    href={`/${card.citySlug}/place/${card.placeSlug}`}
-                    className="decoration-2 underline-offset-4 hover:underline"
-                  >
-                    {card.placeName}
-                  </Link>
-                </Heading>
-                {(card.locality || card.approx) && (
-                  <p className="mt-1 text-sm text-muted">
-                    {card.locality}
-                    {card.approx && <span>{card.locality ? " · " : ""}approximate pin</span>}
-                  </p>
-                )}
-                <p className="mt-1.5 text-sm">
-                  Picked by {n} {n === 1 ? "creator" : "creators"}:{" "}
-                  {card.creators.map((c, j) => (
-                    <span key={c.slug}>
-                      {j > 0 && ", "}
-                      <Link
-                        href={`/creator/${c.slug}`}
-                        className="inline-flex items-center gap-1.5 align-middle font-semibold underline"
-                      >
-                        <CreatorAvatar name={c.name} avatarUrl={c.avatarUrl} size={20} />
-                        {c.name}
-                      </Link>
-                    </span>
-                  ))}
-                </p>
-                {card.dishes.length > 0 && (
-                  <p className="mt-0.5 text-sm text-muted">{card.dishes.join(" · ")}</p>
-                )}
-                <TrustNotes trust={card} />
-                {card.distanceM !== undefined && (
-                  <p className="mt-1 text-sm text-muted">
-                    {(card.distanceM / 1000).toFixed(1)} km {distanceLabel}
-                    {card.approx ? " (approximate pin)" : ""}
-                  </p>
-                )}
-              </div>
-              <LidCode citySlug={card.citySlug} creators={n} tsSeconds={card.proof.tsSeconds} />
-            </div>
-            <div className="mt-3 flex flex-wrap gap-2">
-              <a
-                href={sourceUrl(card.proof.platform, card.proof.externalId, card.proof.tsSeconds)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-ink"
-                data-umami-event="watch"
-                data-umami-event-place={card.placeSlug}
-              >
-                <PlayIcon />
-                {ts ? `Watch moment (${ts})` : "Watch video"}
-                <span className="sr-only">
-                  {" "}
-                  by {card.proof.creator}, opens {platform}
-                </span>
-              </a>
-              <a
-                href={directions}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-line"
-                data-umami-event="directions"
-                data-umami-event-place={card.placeSlug}
-              >
-                <ArrowIcon />
-                Directions
-                <span className="sr-only"> to {card.placeName}, opens Google Maps</span>
-              </a>
-              <SaveButton slug={card.placeSlug} placeName={card.placeName} />
-            </div>
-          </li>
-        );
-      })}
+      {cards.map((card, i) => (
+        <PlaceRow
+          key={`${card.citySlug}-${card.placeSlug}`}
+          card={card}
+          rank={numbered ? firstRank + i : null}
+          headingLevel={headingLevel}
+          distanceLabel={distanceLabel}
+          showDishes={showDishes}
+          saveable={saveable}
+        />
+      ))}
     </ol>
+  );
+}
+
+function PlaceRow({
+  card,
+  rank,
+  headingLevel,
+  distanceLabel,
+  showDishes,
+  saveable,
+}: {
+  card: PickCard;
+  rank: number | null;
+  headingLevel: 2 | 3;
+  distanceLabel: string;
+  showDishes: boolean;
+  saveable: boolean;
+}) {
+  const Heading = headingLevel === 2 ? "h2" : "h3";
+  const route = ROUTE[card.citySlug] ?? ROUTE.delhi;
+  const n = card.creators.length;
+  const area = [card.locality, card.approx ? "approximate pin" : null].filter(Boolean).join(" · ");
+  const detail = [area, showDishes ? dishLine(card.dishes) : ""].filter(Boolean).join(" · ");
+  const alert = card.status !== "open" || card.flagged ? trustNotes(card)[0] : undefined;
+  const directions = directionsUrl({
+    name: card.placeName,
+    locality: card.locality,
+    city: cityBySlug(card.citySlug)?.name ?? card.citySlug,
+    lat: card.lat,
+    lng: card.lng,
+    approx: card.approx,
+  });
+  return (
+    <li className="relative flex items-center gap-3 border-b border-line py-4 has-[a.row-link:hover]:bg-cloth/60 has-[a.row-link:focus-visible]:outline-3 has-[a.row-link:focus-visible]:-outline-offset-3 has-[a.row-link:focus-visible]:outline-ink">
+      <span
+        aria-hidden="true"
+        className="enamel type-lid grid w-13 shrink-0 place-items-center self-start py-1.5 text-center"
+        style={{ background: route?.bg, color: route?.fg }}
+      >
+        <span className="text-2xl">{n}</span>
+        <span className="text-[0.625rem] font-semibold tracking-normal normal-case">
+          {n === 1 ? "creator" : "creators"}
+        </span>
+      </span>
+      <div className="min-w-0 flex-1">
+        <Heading className="type-lid text-[1.35rem]">
+          {rank !== null && (
+            <span className="mr-1.5 align-[0.15em] text-xs text-muted tabular-nums">No.{rank}</span>
+          )}
+          {/* The ::after stretches this link over the whole row, so a tap anywhere opens the place. */}
+          <Link
+            href={`/${card.citySlug}/place/${card.placeSlug}`}
+            className="row-link no-underline after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
+          >
+            {card.placeName}
+          </Link>
+        </Heading>
+        <span className="sr-only">
+          Picked by {n} {n === 1 ? "creator" : "creators"}.
+        </span>
+        <Faces creators={card.creators} />
+        {detail && <p className="mt-1 truncate text-sm text-muted">{detail}</p>}
+        {alert && <p className="mt-1 text-sm font-semibold text-ink">{alert}</p>}
+        {card.distanceM !== undefined && (
+          <p className="mt-1 text-sm text-muted">
+            {(card.distanceM / 1000).toFixed(1)} km {distanceLabel}
+          </p>
+        )}
+        {saveable && (
+          <div className="relative z-10 mt-2">
+            <SaveButton slug={card.placeSlug} placeName={card.placeName} />
+          </div>
+        )}
+      </div>
+      <a
+        href={directions}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-umami-event="directions"
+        data-umami-event-place={card.placeSlug}
+        className="relative z-10 inline-grid size-11 shrink-0 place-items-center rounded-step text-ink hover:bg-cloth"
+      >
+        <ArrowIcon />
+        <span className="sr-only">Directions to {card.placeName}, opens Google Maps</span>
+      </a>
+    </li>
+  );
+}
+
+function dishLine(dishes: string[]): string {
+  const shown = dishes.slice(0, 3).join(" · ");
+  const more = dishes.length - 3;
+  return more > 0 ? `${shown} · +${more} more` : shown;
+}
+
+/** Up to four faces and the first name; "+ N others" for the rest. Names are text, so they read aloud. */
+function Faces({ creators }: { creators: PickCard["creators"] }) {
+  const [first] = creators;
+  if (!first) return null;
+  const rest = creators.length - 1;
+  return (
+    <p className="mt-1.5 flex min-w-0 items-center gap-2 text-sm">
+      <span className="flex shrink-0 -space-x-1.5" aria-hidden="true">
+        {creators.slice(0, 4).map((c) => (
+          <span key={c.slug} className="rounded-full ring-2 ring-paper">
+            <CreatorAvatar name={c.name} avatarUrl={c.avatarUrl} size={22} />
+          </span>
+        ))}
+      </span>
+      <span className="min-w-0 truncate">
+        <span className="font-semibold">{first.name}</span>
+        {rest > 0 && (
+          <span className="text-muted">
+            {" "}
+            + {rest} {rest === 1 ? "other" : "others"}
+          </span>
+        )}
+      </span>
+    </p>
   );
 }
 

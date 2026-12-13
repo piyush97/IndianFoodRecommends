@@ -3,13 +3,10 @@ import { useEffect, useRef, useState } from "react";
 import type { PickCard } from "../lib/public/queries";
 import { track } from "../lib/track";
 import { sortByDistance, type Point } from "./near-me";
+import { INITIAL_ROWS, MORE_ROWS } from "./list-size";
 import { PickList } from "./PickList";
 
-/**
- * Rows in the page before "Show all". Every row is about 3.5 KB of markup, so a city of a thousand
- * places made a 6 MB page. The map and the distance sort still use every card.
- */
-export const INITIAL_ROWS = 50;
+export { INITIAL_ROWS, MORE_ROWS };
 
 type State = "ranked" | "locating" | "searching" | "nearest" | "area" | "denied" | "failed";
 type Suggestion = { name: string; lat: number; lng: number };
@@ -25,11 +22,19 @@ export function NearMeList({
   citySlug,
   emptyText,
   headingLevel,
+  showDishes = true,
+  moreHref,
 }: {
   cards: PickCard[];
   citySlug: string;
   emptyText: string;
   headingLevel?: 2 | 3;
+  showDishes?: boolean;
+  /**
+   * A real page with the next places (/delhi/page/2). "Show more" is a link to it, so crawlers and
+   * no-JS visitors reach every place; with JS it shows the next rows here instead.
+   */
+  moreHref?: string;
 }) {
   const [state, setState] = useState<State>("ranked");
   // Kept as a point, not a sorted copy, so new `cards` (a diet filter) are re-sorted.
@@ -37,13 +42,13 @@ export function NearMeList({
   const [note, setNote] = useState("");
   const [via, setVia] = useState<"local" | "openstreetmap">("local");
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
-  const [expandedFor, setExpandedFor] = useState<PickCard[] | null>(null);
+  const [more, setMore] = useState<{ for: PickCard[]; rows: number } | null>(null);
   const confirmation = useRef<HTMLParagraphElement>(null);
   // Tied to this set of cards: a new set (a diet filter) starts short again, like a new page.
-  const expanded = expandedFor === cards;
+  const rows = more?.for === cards ? more.rows : INITIAL_ROWS;
   useEffect(() => {
-    if (expanded) confirmation.current?.focus();
-  }, [expanded]);
+    if (rows > INITIAL_ROWS) confirmation.current?.focus();
+  }, [rows]);
 
   function reset() {
     setOrigin(null);
@@ -133,27 +138,32 @@ export function NearMeList({
               </button>
             )}
           </div>
-          <form onSubmit={search} className="flex flex-col gap-1">
-            <label htmlFor="area-q" className="text-sm font-medium">
+          <details className="group" open={state === "failed" || state === "area" || undefined}>
+            <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm font-semibold underline decoration-line underline-offset-4 hover:decoration-ink">
               Or sort from an area or landmark
-            </label>
-            <div className="flex gap-2">
-              <input
-                id="area-q"
-                name="q"
-                type="search"
-                required
-                minLength={2}
-                maxLength={80}
-                autoComplete="off"
-                placeholder="Area or landmark"
-                className="field min-h-11 min-w-0 flex-1 font-normal sm:max-w-64 sm:flex-none sm:basis-64"
-              />
-              <button type="submit" disabled={busy} className="btn btn-line shrink-0">
-                {state === "searching" ? "Searching…" : "Sort from here"}
-              </button>
-            </div>
-          </form>
+            </summary>
+            <form onSubmit={search} className="flex flex-col gap-1">
+              <label htmlFor="area-q" className="sr-only">
+                Area or landmark
+              </label>
+              <div className="flex gap-2">
+                <input
+                  id="area-q"
+                  name="q"
+                  type="search"
+                  required
+                  minLength={2}
+                  maxLength={80}
+                  autoComplete="off"
+                  placeholder="Area or landmark"
+                  className="field min-h-11 min-w-0 flex-1 font-normal sm:max-w-64 sm:flex-none sm:basis-64"
+                />
+                <button type="submit" disabled={busy} className="btn btn-line shrink-0">
+                  {state === "searching" ? "Searching…" : "Sort from here"}
+                </button>
+              </div>
+            </form>
+          </details>
           <p aria-live="polite" className="text-sm text-muted">
             {state === "nearest" && "Nearest first. Your location stays on this device."}
             {state === "area" &&
@@ -183,23 +193,38 @@ export function NearMeList({
         </div>
       )}
       <PickList
-        cards={expanded ? sorted : sorted.slice(0, INITIAL_ROWS)}
+        cards={sorted.slice(0, rows)}
         emptyText={emptyText}
         headingLevel={headingLevel}
         numbered={!sortedByDistance}
+        showDishes={showDishes}
       />
-      {sorted.length > INITIAL_ROWS &&
-        (expanded ? (
-          <p ref={confirmation} tabIndex={-1} className="text-sm text-muted outline-none">
-            Showing all {sorted.length} places.
-          </p>
+      {rows > INITIAL_ROWS && (
+        <p ref={confirmation} tabIndex={-1} className="text-sm text-muted outline-none">
+          Showing {Math.min(rows, sorted.length)} of {sorted.length} places.
+        </p>
+      )}
+      {sorted.length > rows &&
+        (moreHref && !sortedByDistance ? (
+          <a
+            href={moreHref}
+            className="btn btn-line self-start"
+            onClick={(event) => {
+              event.preventDefault();
+              setMore({ for: cards, rows: rows + MORE_ROWS });
+            }}
+          >
+            Show more places
+            <span className="font-normal text-muted tabular-nums">{sorted.length - rows} left</span>
+          </a>
         ) : (
           <button
             type="button"
             className="btn btn-line self-start"
-            onClick={() => setExpandedFor(cards)}
+            onClick={() => setMore({ for: cards, rows: rows + MORE_ROWS })}
           >
-            Show all {sorted.length} places
+            Show more places
+            <span className="font-normal text-muted tabular-nums">{sorted.length - rows} left</span>
           </button>
         ))}
     </div>

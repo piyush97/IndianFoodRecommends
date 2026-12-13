@@ -3,7 +3,24 @@ import Link from "next/link";
 const segment =
   "inline-flex min-h-11 items-center gap-1.5 px-2.5 text-sm font-bold whitespace-nowrap uppercase tracking-wide no-underline focus-visible:outline-offset-[-3px]";
 
-export function FilterGroup({ label, children }: { label: string; children: React.ReactNode }) {
+export function FilterGroup({
+  label,
+  children,
+  compact = false,
+}: {
+  label: string;
+  children: React.ReactNode;
+  /** Sits in a toolbar beside other controls: no visible label line, no edge-to-edge scroll. */
+  compact?: boolean;
+}) {
+  if (compact)
+    return (
+      <nav aria-label={`Filter by ${label.toLowerCase()}`}>
+        <ul className="inline-flex rounded-[var(--radius-step)] shadow-[inset_0_0_0_1.5px_var(--color-ink)]">
+          {children}
+        </ul>
+      </nav>
+    );
   return (
     <div className="flex flex-col gap-1">
       <span className="text-sm text-muted" aria-hidden="true">

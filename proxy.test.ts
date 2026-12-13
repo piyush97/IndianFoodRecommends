@@ -68,6 +68,28 @@ describe("proxy", () => {
     vi.restoreAllMocks();
   });
 
+  it("sends a merged place's old URL to the place that stayed, permanently", async () => {
+    vi.resetModules();
+    const { proxy } = await import("./proxy");
+    loadIndex.mockResolvedValueOnce({
+      ...old,
+      places: new Set(["delhi/sita-ram-diwan-chand"]),
+      redirects: new Map([["delhi/sitaram-diwanchand", "sita-ram-diwan-chand"]]),
+    });
+    const event = { waitUntil: vi.fn() } as unknown as NextFetchEvent;
+    const moved = await proxy(
+      new NextRequest("http://localhost/delhi/place/sitaram-diwanchand"),
+      event,
+    );
+    expect(moved.status).toBe(308);
+    expect(moved.headers.get("location")).toBe("http://localhost/delhi/place/sita-ram-diwan-chand");
+    const kept = await proxy(
+      new NextRequest("http://localhost/delhi/place/sita-ram-diwan-chand"),
+      event,
+    );
+    expect(kept.status).toBe(200);
+  });
+
   it("awaits the load on the first request", async () => {
     vi.resetModules();
     const { proxy } = await import("./proxy");
