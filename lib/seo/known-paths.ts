@@ -23,6 +23,27 @@ export type PathIndex = {
   walks?: Set<string>;
 };
 
+/**
+ * A few bytes that change whenever a page may have appeared or gone: row counts plus an id total
+ * per table the index reads. The proxy compares it before downloading the whole index (hundreds
+ * of KB over the Neon connection), so a refresh where nothing changed costs one tiny query.
+ * `sum(id)` over approved picks also moves when one pick is approved as another is rejected.
+ */
+export async function loadFingerprint(db: Db): Promise<string> {
+  const rows = (await db.execute(sql`
+    select concat_ws(':',
+      (select count(*) || '/' || coalesce(max(id), 0) from places),
+      (select count(*) || '/' || coalesce(sum(id), 0) from recommendations where status = 'approved'),
+      (select count(*) || '/' || coalesce(max(id), 0) from dishes),
+      (select count(*) || '/' || coalesce(max(id), 0) from creators),
+      (select count(*) || '/' || coalesce(max(id), 0) from areas),
+      (select count(*) || '/' || coalesce(max(id), 0) from food_walks),
+      (select count(*) || '/' || coalesce(max(id), 0) from cities)
+    ) as fingerprint
+  `)) as unknown as { fingerprint: string }[];
+  return rows[0].fingerprint;
+}
+
 export async function loadIndex(db: Db): Promise<PathIndex> {
   const rows = (await db.execute(sql`
     select 'place' as kind, ci.slug || '/' || p.slug as slug
@@ -74,4 +95,23 @@ export function isKnownPath(segments: string[], index: PathIndex): boolean {
   if (segments.length === 3 && b === "area") return index.areas.has(`${a}/${c}`);
   if (segments.length === 3 && b === "walk") return index.walks?.has(`${a}/${c}`) ?? false;
   return false;
+}
+
+/** Pretends every slug exists, so only the URL's shape decides. */
+const EVERY_SLUG = { has: () => true } as unknown as Set<string>;
+const ANY_PAGE: PathIndex = {
+  places: EVERY_SLUG,
+  dishes: EVERY_SLUG,
+  creators: EVERY_SLUG,
+  areas: EVERY_SLUG,
+  walks: EVERY_SLUG,
+};
+
+/**
+ * Whether a URL has the shape of a page, whatever its slug. A new pick can make `/delhi/momos`
+ * real, but nothing makes `/wp-admin/setup` or `/pune/momos` real, so only the first kind is
+ * worth reloading the index for.
+ */
+export function couldBeAPage(segments: string[]): boolean {
+  return isKnownPath(segments, ANY_PAGE);
 }
