@@ -18,6 +18,10 @@ sudo systemctl start ifr-ingest.service   # run once now
 journalctl -u ifr-ingest -n 100 --no-pager
 ```
 
+## Neon transfer
+
+The 5 GB monthly network transfer allowance and how to measure it: [neon-egress.md](neon-egress.md). Run `pnpm egress`.
+
 ## Notes
 
 - `.env` must hold `DATABASE_URL` (Neon, the live DB), `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL`, `TYPESAFE_API_KEY`.
