@@ -78,7 +78,7 @@ async function ListContent({ searchParams }: Pick<Props, "searchParams">) {
         text={text}
         url={absoluteUrl(listPath(slugs))}
       />
-      <PickList cards={cards} numbered={false} headingLevel={2} emptyText="" />
+      <PickList cards={cards} numbered={false} headingLevel={2} emptyText="" saveable />
     </div>
   );
 }
