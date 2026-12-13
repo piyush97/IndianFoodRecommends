@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { INITIAL_ROWS, MORE_ROWS } from "../../../../../components/list-size";
+import { MORE_ROWS } from "../../../../../components/list-size";
 import { PageHead } from "../../../../../components/PageHead";
 import { PickList } from "../../../../../components/PickList";
 import { Skeleton } from "../../../../../components/Skeleton";
 import { CITIES } from "../../../../../lib/cities";
+import { firstRowOfPage } from "../../../../../lib/seo/known-paths";
 import { cachedCity } from "../../../data";
 
 /**
@@ -15,7 +16,7 @@ import { cachedCity } from "../../../data";
  * MORE_ROWS, the same step "Show more" takes in place when JavaScript runs.
  */
 function pageRange(n: number): { start: number; end: number } {
-  const start = INITIAL_ROWS + (n - 2) * MORE_ROWS;
+  const start = firstRowOfPage(n);
   return { start, end: start + MORE_ROWS };
 }
 

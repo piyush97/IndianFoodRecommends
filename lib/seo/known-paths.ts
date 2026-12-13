@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import type { Db } from "../../db";
+import { INITIAL_ROWS, MORE_ROWS } from "../../components/list-size";
 import { cityBySlug } from "../cities";
 
 /** Top-level routes that are not cities. `known-paths.test.ts` fails when `app/` gains one that is missing here. */
@@ -23,6 +24,8 @@ export type PathIndex = {
   walks?: Set<string>;
   /** "city/old-slug" of a merged Duplicate place, to the slug of the place that stayed. */
   redirects?: Map<string, string>;
+  /** City slug to how many places its ranked list has, so /delhi/page/999 can answer 404. */
+  cityPlaces?: Map<string, number>;
 };
 
 /**
@@ -65,8 +68,13 @@ export async function loadIndex(db: Db): Promise<PathIndex> {
     union select 'walk',ci.slug || '/' || w.slug, null from food_walks w join cities ci on ci.id=w.city_id
     union select 'redirect', ci.slug || '/' || pr.old_slug, p.slug
     from place_redirects pr join places p on p.id = pr.place_id join cities ci on ci.id = p.city_id
+    union
+    select 'count', ci.slug, count(distinct p.id)::text
+    from places p join cities ci on ci.id = p.city_id
+    where exists (select 1 from recommendations r where r.place_id = p.id and r.status = 'approved')
+    group by ci.slug
   `)) as unknown as {
-    kind: "place" | "dish" | "creator" | "area" | "walk" | "redirect";
+    kind: "place" | "dish" | "creator" | "area" | "walk" | "redirect" | "count";
     slug: string;
     target: string | null;
   }[];
@@ -85,8 +93,10 @@ export async function loadIndex(db: Db): Promise<PathIndex> {
     walk: index.walks!,
   };
   index.redirects = new Map();
+  index.cityPlaces = new Map();
   for (const { kind, slug, target } of rows) {
     if (kind === "redirect") index.redirects.set(slug, target!);
+    else if (kind === "count") index.cityPlaces.set(slug, Number(target));
     else bucket[kind].add(slug);
   }
   return index;
@@ -108,9 +118,18 @@ export function isKnownPath(segments: string[], index: PathIndex): boolean {
     return index.places.has(`${a}/${c}`) || (index.redirects?.has(`${a}/${c}`) ?? false);
   if (segments.length === 3 && b === "area") return index.areas.has(`${a}/${c}`);
   if (segments.length === 3 && b === "walk") return index.walks?.has(`${a}/${c}`) ?? false;
-  // More of the city's ranked list (/delhi/page/2); the page itself 404s past the last one.
-  if (segments.length === 3 && b === "page") return /^(?:[2-9]|[1-9]\d+)$/.test(c ?? "");
+  // More of the city's ranked list (/delhi/page/2), up to the last page that has places.
+  if (segments.length === 3 && b === "page") {
+    if (!/^(?:[2-9]|[1-9]\d+)$/.test(c ?? "")) return false;
+    const count = index.cityPlaces?.get(a);
+    return count === undefined || firstRowOfPage(Number(c)) < count;
+  }
   return false;
+}
+
+/** Zero-based position of the first place on /city/page/n; page 1 is the city page itself. */
+export function firstRowOfPage(n: number): number {
+  return INITIAL_ROWS + (n - 2) * MORE_ROWS;
 }
 
 /** Pretends every slug exists, so only the URL's shape decides. */
