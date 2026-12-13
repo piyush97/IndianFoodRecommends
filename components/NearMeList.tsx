@@ -1,9 +1,15 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { PickCard } from "../lib/public/queries";
 import { track } from "../lib/track";
 import { sortByDistance, type Point } from "./near-me";
 import { PickList } from "./PickList";
+
+/**
+ * Rows in the page before "Show all". Every row is about 3.5 KB of markup, so a city of a thousand
+ * places made a 6 MB page. The map and the distance sort still use every card.
+ */
+export const INITIAL_ROWS = 50;
 
 type State = "ranked" | "locating" | "searching" | "nearest" | "area" | "denied" | "failed";
 type Suggestion = { name: string; lat: number; lng: number };
@@ -31,6 +37,13 @@ export function NearMeList({
   const [note, setNote] = useState("");
   const [via, setVia] = useState<"local" | "openstreetmap">("local");
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
+  const [expandedFor, setExpandedFor] = useState<PickCard[] | null>(null);
+  const confirmation = useRef<HTMLParagraphElement>(null);
+  // Tied to this set of cards: a new set (a diet filter) starts short again, like a new page.
+  const expanded = expandedFor === cards;
+  useEffect(() => {
+    if (expanded) confirmation.current?.focus();
+  }, [expanded]);
 
   function reset() {
     setOrigin(null);
@@ -170,11 +183,25 @@ export function NearMeList({
         </div>
       )}
       <PickList
-        cards={sorted}
+        cards={expanded ? sorted : sorted.slice(0, INITIAL_ROWS)}
         emptyText={emptyText}
         headingLevel={headingLevel}
         numbered={!sortedByDistance}
       />
+      {sorted.length > INITIAL_ROWS &&
+        (expanded ? (
+          <p ref={confirmation} tabIndex={-1} className="text-sm text-muted outline-none">
+            Showing all {sorted.length} places.
+          </p>
+        ) : (
+          <button
+            type="button"
+            className="btn btn-line self-start"
+            onClick={() => setExpandedFor(cards)}
+          >
+            Show all {sorted.length} places
+          </button>
+        ))}
     </div>
   );
 }
