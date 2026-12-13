@@ -4,10 +4,8 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { DishRow } from "../../../components/DishRow";
 import { ListMapToggle } from "../../../components/ListMapToggle";
-import { mapPoints } from "../../../components/map-points";
 import { DietFilter } from "../../../components/DietFilter";
 import { PageHead } from "../../../components/PageHead";
-import { NearMeList } from "../../../components/NearMeList";
 import { Skeleton } from "../../../components/Skeleton";
 import { CITIES } from "../../../lib/cities";
 import { parseDiet } from "../../../lib/diet";
@@ -65,17 +63,12 @@ async function City({
         <ListMapToggle
           key={diet ?? "all"}
           citySlug={data.city.slug}
-          points={mapPoints(data.places)}
           cards={data.places}
           filter={{ diet }}
           heatmap={!diet}
-          list={
-            <NearMeList
-              cards={data.places}
-              citySlug={data.city.slug}
-              emptyText={`No ${diet ? `${diet} ` : ""}picks yet for ${data.city.name}.`}
-            />
-          }
+          nearMe={{
+            emptyText: `No ${diet ? `${diet} ` : ""}picks yet for ${data.city.name}.`,
+          }}
         />
       </section>
       {data.dishes.length > 0 && (

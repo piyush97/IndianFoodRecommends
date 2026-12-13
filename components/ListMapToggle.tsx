@@ -5,6 +5,7 @@ import type { MapPoint } from "./map-points";
 import { mapPoints } from "./map-points";
 import type { PickCard } from "../lib/public/queries";
 import type { Bounds, MapFilter } from "../lib/public/spatial";
+import { NearMeList } from "./NearMeList";
 import { PickList } from "./PickList";
 import { PlaceMapLazy as PlaceMap } from "./PlaceMapLazy";
 
@@ -14,14 +15,23 @@ const tab =
 /** List is the default and the accessible alternative; the map loads only on demand. */
 export function ListMapToggle({
   list,
+  nearMe,
   points,
   citySlug,
   cards,
   filter,
   heatmap = false,
 }: {
-  list: React.ReactNode;
-  points: MapPoint[];
+  /** A server-rendered list. Its props travel to the browser in addition to `cards`. */
+  list?: React.ReactNode;
+  /**
+   * Show `cards` as the distance-sortable list instead of `list`. The page sends `cards` once and
+   * the list and the pins are built from them here; passing `list` and `points` as well sends a
+   * city's cards to the browser two more times.
+   */
+  nearMe?: { emptyText: string; headingLevel?: 2 | 3 };
+  /** Pins when there are no `cards` (a walk); otherwise they are built from `cards`. */
+  points?: MapPoint[];
   citySlug: string;
   cards?: PickCard[];
   filter?: MapFilter;
@@ -31,7 +41,8 @@ export function ListMapToggle({
   const [bounds, setBounds] = useState<Bounds | null>(null);
   const onBounds = useCallback((b: Bounds) => setBounds(b), []);
   const [result, setResult] = useState<PickCard[] | null>(null);
-  const shownPoints = useMemo(() => (result ? mapPoints(result) : points), [result, points]);
+  const allPoints = useMemo(() => points ?? mapPoints(cards ?? []), [points, cards]);
+  const shownPoints = useMemo(() => (result ? mapPoints(result) : allPoints), [result, allPoints]);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const request = useRef<AbortController | null>(null);
@@ -93,6 +104,8 @@ export function ListMapToggle({
       {view === "list" ? (
         result ? (
           <PickList cards={result} headingLevel={2} emptyText="No picks in this map area." />
+        ) : nearMe && cards ? (
+          <NearMeList cards={cards} citySlug={citySlug} {...nearMe} />
         ) : (
           list
         )
