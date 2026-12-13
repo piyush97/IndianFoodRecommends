@@ -194,9 +194,11 @@ Scale steps in use: 0.8125, 0.9375, 1.0625, 1.25, 1.5, 1.875, 2.5rem.
 
 ## Layout
 
-Single centred column, max-width 768px (48rem), 16px side gutters, full-height flex with the footer pushed down. Header: wordmark left and "Suggest a pick" right on one row, enamel city tabs wrapping below with 8px gaps. Main content stacks in 32px sections.
+Single centred column, max-width 768px (48rem), 16px side gutters, full-height flex with the footer pushed down. Header: wordmark left, a search icon and "My list" right on one row; below it one city button (see Navigation). Main content stacks in 32px sections.
 
-Ranked lists open with a 2px ink rule; each row is closed by a 1px thread-line rule with 16px vertical padding. Inside a row the text block flexes and the lid tile sits to the right, top-aligned; the two actions wrap below at 8px gaps. The dish row scrolls sideways on phones (bleeding into the gutters) and wraps from 640px. Nothing may overflow horizontally at 360px. Every target is at least 44px tall; the report disclosure summary is 48px.
+City and dish pages open map first: a 300px map fitted to the city's core pins above the list, with Map/List and the diet filter on one row. Dishes and neighbourhoods are each one row of chips. Ranked lists show 20 rows, then "Show more places", a real link to `/[city]/page/N` that adds 30 rows in place when JavaScript runs.
+
+Ranked lists open with a 2px ink rule; each row is closed by a 1px thread-line rule with 16px vertical padding. Inside a row the slim lid tile sits left, top-aligned, the text block flexes, and the Directions icon sits right. Chip rows scroll sideways on phones (bleeding into the gutters) and wrap from 640px. Nothing may overflow horizontally at 360px. Every target is at least 44px tall; the report disclosure summary is 48px.
 
 ### Named Rules
 
@@ -238,23 +240,24 @@ Squat, solid, thumb-sized.
 
 ### Navigation
 
-- **City tabs:** enamel tiles in each city's route colour, lid voice at 1.0625rem, 44px tall, 12px padding. Cities without picks render as an un-filled tile with a thread-line stroke, muted text and a lowercase "soon".
+- **City picker:** one 44px enamel button naming the current city in its route colour (an outline "Choose a city" button elsewhere) that opens a native popover holding every city as a two-column grid of city tabs.
+- **City tabs:** enamel tiles in each city's route colour, lid voice at 1.0625rem, 44px tall, 12px padding. Cities without picks render as an un-filled tile with a thread-line stroke, muted text and a lowercase "soon". Used in the city picker and on the home page, never as a header row.
 - **Wordmark:** lid voice, "Indian Food" in ink and "Recommends" in vermilion.
-- **Dish row:** text links, semibold 0.9375rem, thread-line underline that turns ink on hover, muted tabular pick count beside each.
+- **Chip row:** 44px chips with a 1.5px thread-line stroke and 4px corners, semibold 0.875rem, muted tabular count beside each; the stroke turns ink on hover. For dishes, neighbourhoods and creators.
 - **List/Map segment:** two 44px buttons inside one 1.5px ink outline; the pressed one is ink-filled.
 - **Footer:** opens with a 2px ink rule; muted 0.9375rem text, underlined 44px links.
 
 ### Lid Code (signature)
 
-A painted tiffin-lid tile at the right of every ranked row and the place page. Stacked and centred in the lid voice: city code (DL / MB / KL), the creator count large (1.5rem, or 2.25rem at large size), the word "creator" or "creators" in normal case, and the video time when there is one. Background and text follow the city's route pair. It is `aria-hidden`; the row always states the same facts in words ("Picked by N creators: ..." and "Watch moment (m:ss)"), so the tile never stands alone. Minimum width 64px (88px large).
+A painted tiffin-lid tile. On the place page it is the full tile: city code (DL / MB / KL), the creator count large (2.25rem), "creator" or "creators" in normal case, and the video time. In a ranked row it is the slim tile, 52px wide at the row's left: only the count (1.5rem) and "creator(s)" at 0.625rem. Background and text follow the city's route pair. It is `aria-hidden`; the row says "Picked by N creators" in words, so the tile never stands alone.
 
 ### Ranked Row
 
-Bands between rules, not cards. Heading in the headline voice with inline muted "No.N"; locality and "approximate pin" in muted; "Picked by N creator(s):" with underlined creator links; dishes joined with middots; then the ink Watch and line Directions buttons. Empty lists show one muted line between rules.
+Bands between rules, not cards, about 110px tall at 390px. Slim lid tile left; heading in the lid voice at 1.35rem with inline muted "No.N"; then up to four overlapping 22px creator faces, the first creator's name in semibold and "+ N others" in muted; then one muted, truncated line of locality, "approximate pin" and up to three dishes ("+N more"). Dish pages leave the dishes out. A closed or reported place adds one semibold ink line saying so. The heading link stretches over the whole row (hover fills it with washed cloth); the only other control is a 44px Directions arrow on the right. Watch, Save and the full creator list live on the place page; My list keeps Save on its rows. Empty lists show one muted line between rules.
 
 ### Map Pin
 
-A 32px enamel tile in the city's route colour carrying the row's rank number in the lid voice. Approximate locations use a paper fill, ink number and a 2px dashed route-colour border, and the popup says so. The map frame sits behind a thread-line border; MapLibre attribution is collapsed to its info button and restyled in Archivo 500 at 11px on 90% cotton.
+A 44px enamel tile in the city's route colour carrying the row's rank number in the lid voice; its accessible name starts with that number ("3. Place name"). Approximate locations use a paper fill, ink number and a 2px dashed route-colour border, and the popup says so. The map frame sits behind a thread-line border; MapLibre attribution is collapsed to its info button and restyled in Archivo 500 at 11px on 90% cotton.
 
 ### Embed Facade
 
