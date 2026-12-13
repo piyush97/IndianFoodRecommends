@@ -9,6 +9,8 @@ const csp = buildCsp({
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  // PROTOTYPE (wayfinder #156): let a phone on the LAN load `pnpm prototype`. Dev server only.
+  allowedDevOrigins: ["127.0.0.1", "192.168.0.45"],
   partialPrefetching: true,
   poweredByHeader: false,
   images: {

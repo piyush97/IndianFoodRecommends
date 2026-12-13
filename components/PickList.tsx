@@ -4,6 +4,7 @@ import { directionsUrl, formatTs, sourceUrl } from "../lib/public/links";
 import type { PickCard } from "../lib/public/queries";
 import { CreatorAvatar } from "./CreatorAvatar";
 import { LidCode } from "./LidCode";
+import { RowPrototype } from "./prototype/RowVariants";
 import { SaveButton } from "./SaveButton";
 import { TrustNotes } from "./TrustNotes";
 
@@ -31,7 +32,7 @@ export function PickList({
     );
   }
 
-  return (
+  const list = (
     <ol className="border-t-2 border-ink">
       {cards.map((card, i) => {
         const directions = directionsUrl({
@@ -131,6 +132,14 @@ export function PickList({
       })}
     </ol>
   );
+  // PROTOTYPE (wayfinder #156): row variants behind ?variant=, never in production builds.
+  if (process.env.NODE_ENV !== "production")
+    return (
+      <RowPrototype cards={cards} numbered={numbered} headingLevel={headingLevel}>
+        {list}
+      </RowPrototype>
+    );
+  return list;
 }
 
 export function PlayIcon() {
