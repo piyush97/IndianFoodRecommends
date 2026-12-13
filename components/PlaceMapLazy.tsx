@@ -4,7 +4,8 @@ import dynamic from "next/dynamic";
 import { useState } from "react";
 import type { MapPoint } from "./map-points";
 
-const HEIGHT = 420;
+/** The map-first band on city, dish and area pages; the loading box reserves the same height. */
+const HEIGHT = 300;
 
 /** Client-only map; keeps MapLibre out of the server bundle and initial HTML. */
 export const PlaceMapLazy = dynamic(() => import("./PlaceMap"), {

@@ -8,7 +8,7 @@ maplibregl.setWorkerUrl(new URL("maplibre-gl/dist/maplibre-gl-worker.mjs", impor
 import { useEffect, useRef, useState } from "react";
 import type { Bounds, MapFilter } from "../lib/public/spatial";
 import { ROUTE } from "./LidCode";
-import type { MapPoint } from "./map-points";
+import { corePoints, type MapPoint } from "./map-points";
 
 // OpenFreeMap: OSM vector tiles, no API key, no usage limit.
 const STYLE = "https://tiles.openfreemap.org/styles/liberty";
@@ -46,10 +46,12 @@ export default function PlaceMap({
 
   useEffect(() => {
     if (!container.current || !initial.length) return;
+    // Open on the city itself: a few far-off pins would otherwise zoom out to half of India.
+    const fit = corePoints(initial);
     const map = new maplibregl.Map({
       container: container.current,
       style: STYLE,
-      center: [initial[0].lng, initial[0].lat],
+      center: [fit[0]!.lng, fit[0]!.lat],
       zoom: 13,
       renderWorldCopies: false,
       attributionControl: { compact: true },
@@ -75,9 +77,9 @@ export default function PlaceMap({
         ?.querySelector(".maplibregl-compact-show")
         ?.classList.remove("maplibregl-compact-show"),
     );
-    if (initial.length > 1) {
+    if (fit.length > 1) {
       const bounds = new maplibregl.LngLatBounds();
-      for (const p of initial) bounds.extend([p.lng, p.lat]);
+      for (const p of fit) bounds.extend([p.lng, p.lat]);
       map.fitBounds(bounds, {
         padding: { top: 56, right: 72, bottom: 64, left: 48 },
         maxZoom: 15,
@@ -192,7 +194,11 @@ export default function PlaceMap({
       pin.className = "enamel type-lid grid size-11 place-items-center text-base";
       pin.style.background = p.approx ? "var(--color-paper)" : route.bg;
       pin.style.color = p.approx ? "var(--color-ink)" : route.fg;
-      pin.setAttribute("aria-label", `${p.name}${p.approx ? ", approximate location" : ""}`);
+      // Starts with the visible number, so voice control ("click 3") and the label agree.
+      pin.setAttribute(
+        "aria-label",
+        `${p.rank ? `${p.rank}. ` : ""}${p.name}${p.approx ? ", approximate location" : ""}`,
+      );
       if (p.approx) {
         pin.style.boxShadow = "none";
         pin.style.border = `2px dashed ${route.bg}`;
@@ -267,6 +273,13 @@ export default function PlaceMap({
     return <p className="text-muted">None of these places has a map location yet.</p>;
   return (
     <>
+      <div
+        ref={container}
+        role="region"
+        aria-label="Map of places. Arrow keys pan; plus and minus zoom. The list has the same places."
+        style={{ height }}
+        className="w-full overflow-hidden rounded-[var(--radius-step)] border border-line"
+      />
       {heatmap && (
         <div className="flex flex-col gap-2">
           <button
@@ -287,13 +300,6 @@ export default function PlaceMap({
           )}
         </div>
       )}
-      <div
-        ref={container}
-        role="region"
-        aria-label="Map of places. Arrow keys pan; plus and minus zoom. The list has the same places."
-        style={{ height }}
-        className="w-full overflow-hidden rounded-[var(--radius-step)] border border-line"
-      />
       {error && (
         <p role="status" className="text-sm text-muted">
           {error}

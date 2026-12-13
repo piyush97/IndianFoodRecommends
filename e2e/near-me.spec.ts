@@ -32,7 +32,8 @@ test.describe("custom location", () => {
       }),
     );
     await page.goto("/delhi/chole-bhature");
-    await page.getByLabel("Or sort from an area or landmark").fill("Connaught Place");
+    await page.getByText("Or sort from an area or landmark").click();
+    await page.getByLabel("Area or landmark").fill("Connaught Place");
     await page.getByRole("button", { name: "Sort from here" }).click();
     await expect(
       page.getByText(
@@ -47,7 +48,8 @@ test.describe("custom location", () => {
   test("finds a misspelt area in our own list without leaving the site", async ({ page }) => {
     // Not mocked: this goes through /api/geocode and the areas table the e2e seed builds.
     await page.goto("/delhi/chole-bhature");
-    await page.getByLabel("Or sort from an area or landmark").fill("kamala nagr");
+    await page.getByText("Or sort from an area or landmark").click();
+    await page.getByLabel("Area or landmark").fill("kamala nagr");
     await page.getByRole("button", { name: "Sort from here" }).click();
     await expect(
       page.getByText(
@@ -67,7 +69,8 @@ test.describe("custom location", () => {
       }),
     );
     await page.goto("/delhi/chole-bhature");
-    await page.getByLabel("Or sort from an area or landmark").fill("chandni chok");
+    await page.getByText("Or sort from an area or landmark").click();
+    await page.getByLabel("Area or landmark").fill("chandni chok");
     await page.getByRole("button", { name: "Sort from here" }).click();
     await page.getByRole("button", { name: "Chandni Chowk" }).click();
     await expect(page.getByText("Nearest first to “Chandni Chowk”.")).toBeVisible();
@@ -78,7 +81,8 @@ test.describe("custom location", () => {
       route.fulfill({ status: 404, json: { error: "Could not find that place in Delhi." } }),
     );
     await page.goto("/delhi/chole-bhature");
-    await page.getByLabel("Or sort from an area or landmark").fill("Nowhere Nagar");
+    await page.getByText("Or sort from an area or landmark").click();
+    await page.getByLabel("Area or landmark").fill("Nowhere Nagar");
     await page.getByRole("button", { name: "Sort from here" }).click();
     await expect(
       page.getByText("Could not find that place in Delhi. Showing most picked first."),

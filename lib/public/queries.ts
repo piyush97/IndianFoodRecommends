@@ -267,7 +267,12 @@ export async function getHome(db: Db, citySlug: string, now = new Date(), diet?:
   const picks = await cityPicks(db, citySlug, now, diet);
   if (!picks) return null;
   const { ranked, ...home } = picks;
-  return { ...home, top: ranked.slice(0, 6), agreeCount: ranked.filter(isAgreed).length };
+  return {
+    ...home,
+    top: ranked.slice(0, 6),
+    places: ranked.length,
+    agreeCount: ranked.filter(isAgreed).length,
+  };
 }
 
 /** Headline for `/[city]/agree`; `n` is the live count of agreed places. */

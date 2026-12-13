@@ -94,6 +94,8 @@ export function isKnownPath(segments: string[], index: PathIndex): boolean {
   if (segments.length === 3 && b === "place") return index.places.has(`${a}/${c}`);
   if (segments.length === 3 && b === "area") return index.areas.has(`${a}/${c}`);
   if (segments.length === 3 && b === "walk") return index.walks?.has(`${a}/${c}`) ?? false;
+  // More of the city's ranked list (/delhi/page/2); the page itself 404s past the last one.
+  if (segments.length === 3 && b === "page") return /^(?:[2-9]|[1-9]\d+)$/.test(c ?? "");
   return false;
 }
 

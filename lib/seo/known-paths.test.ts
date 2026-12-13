@@ -48,6 +48,17 @@ describe("isKnownPath", () => {
       expect(known(path), path).toBe(false);
   });
 
+  it("accepts more of a city's ranked list from page 2 on", () => {
+    expect(known("/delhi/page/2")).toBe(true);
+    expect(known("/delhi/page/14")).toBe(true);
+    expect(known("/delhi/page/1")).toBe(false);
+    expect(known("/delhi/page/0")).toBe(false);
+    expect(known("/delhi/page/02")).toBe(false);
+    expect(known("/delhi/page/two")).toBe(false);
+    expect(known("/delhi/page")).toBe(false);
+    expect(known("/atlantis/page/2")).toBe(false);
+  });
+
   it("knows every top-level route directory", () => {
     const dirs = [...readdirSync("app/(public)"), ...readdirSync("app")]
       .filter((name) => !/[.[(_]/.test(name))

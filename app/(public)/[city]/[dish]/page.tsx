@@ -75,6 +75,7 @@ async function Dish({ params }: { params: Params }) {
         filter={{ dish: data.dish.slug }}
         nearMe={{
           headingLevel: 2,
+          showDishes: false,
           emptyText: `No picks yet for ${data.dish.name} in ${data.city.name}.`,
         }}
       />

@@ -8,8 +8,10 @@ test("save two places, open My list, share it, and a friend saves it all", async
   const page = await owner.newPage();
   // The desktop share sheet would swallow the click; this forces the copy-link path.
   await page.addInitScript(() => Object.defineProperty(navigator, "share", { value: undefined }));
-  await page.goto("/delhi");
+  // Save lives on the place page; list rows stay one link each (wayfinder #156).
+  await page.goto("/delhi/place/chache-di-hatti");
   await page.getByRole("button", { name: "Save Chache Di Hatti to my list" }).click();
+  await page.goto("/delhi/place/kamla-nagar-dhaba");
   await page.getByRole("button", { name: "Save Kamla Nagar Dhaba to my list" }).click();
   await expect(page.getByRole("link", { name: /^My list\s*2$/ })).toBeVisible();
 
