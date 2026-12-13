@@ -38,6 +38,12 @@ export function ListMapToggle({
   heatmap?: boolean;
 }) {
   const [view, setView] = useState<"list" | "map">("list");
+  // PROTOTYPE (wayfinder #156): with ?variant=D or E, open on the map to try "map first".
+  useEffect(() => {
+    if (process.env.NODE_ENV === "production") return;
+    const v = new URLSearchParams(window.location.search).get("variant");
+    if (v === "D" || v === "E") setView("map");
+  }, []);
   const [bounds, setBounds] = useState<Bounds | null>(null);
   const onBounds = useCallback((b: Bounds) => setBounds(b), []);
   const [result, setResult] = useState<PickCard[] | null>(null);

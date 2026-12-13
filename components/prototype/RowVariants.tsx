@@ -12,13 +12,15 @@ import { CreatorAvatar } from "../CreatorAvatar";
 import { ROUTE } from "../LidCode";
 import { ArrowIcon } from "../PickList";
 
-const VARIANTS = ["now", "A", "B", "C"] as const;
+const VARIANTS = ["now", "A", "B", "C", "D", "E"] as const;
 type Variant = (typeof VARIANTS)[number];
 const NAMES: Record<Variant, string> = {
   now: "Today's row",
   A: "Ledger line",
   B: "Lid leads",
   C: "Faces and dishes",
+  D: "Lid and faces",
+  E: "Lid and faces, quieter",
 };
 
 function useVariant(): [Variant, (v: Variant) => void] {
@@ -49,7 +51,16 @@ export function RowPrototype({
   children: React.ReactNode;
 }) {
   const [variant, setVariant] = useVariant();
-  const Row = variant === "A" ? LedgerRow : variant === "B" ? LidRow : variant === "C" ? FacesRow : null;
+  const Row =
+    variant === "A" ? LedgerRow
+    : variant === "B" ? LidRow
+    : variant === "C" ? FacesRow
+    : variant === "D" ? LidFacesRow
+    : variant === "E" ? QuietLidFacesRow
+    : null;
+  // On a dish page every row repeats the same dish, so D and E drop the dish line there.
+  const oneDish =
+    cards.length > 1 && cards.every((c) => c.dishes.length === 1 && c.dishes[0] === cards[0].dishes[0]);
   return (
     <>
       {Row ? (
@@ -60,6 +71,7 @@ export function RowPrototype({
               card={card}
               rank={numbered ? i + 1 : null}
               headingLevel={headingLevel}
+              showDishes={!oneDish}
             />
           ))}
         </ol>
@@ -71,7 +83,7 @@ export function RowPrototype({
   );
 }
 
-type RowProps = { card: PickCard; rank: number | null; headingLevel: 2 | 3 };
+type RowProps = { card: PickCard; rank: number | null; headingLevel: 2 | 3; showDishes?: boolean };
 
 const placeHref = (c: PickCard) => `/${c.citySlug}/place/${c.placeSlug}`;
 const dirHref = (c: PickCard) =>
@@ -212,6 +224,124 @@ function FacesRow({ card, rank, headingLevel }: RowProps) {
         <span className="text-sm font-semibold tabular-nums">{creatorsWord(n)}</span>
         {card.dishes.length > 0 && <span className="min-w-0 truncate text-sm text-muted">· {dishLine(card)}</span>}
       </div>
+    </li>
+  );
+}
+
+/** Up to four faces and the first two names, "+N" for the rest. Names are text, so it reads aloud. */
+function Faces({ card }: { card: PickCard }) {
+  // One name plus "+N": two names were cut off mid-word at 360-390px.
+  const shown = card.creators.slice(0, 1).map((c) => c.name);
+  const rest = card.creators.length - shown.length;
+  return (
+    <p className="mt-1.5 flex min-w-0 items-center gap-2 text-sm">
+      <span className="flex shrink-0 -space-x-1.5" aria-hidden="true">
+        {card.creators.slice(0, 4).map((c) => (
+          <span key={c.slug} className="rounded-full ring-2 ring-paper">
+            <CreatorAvatar name={c.name} avatarUrl={c.avatarUrl} size={22} />
+          </span>
+        ))}
+      </span>
+      <span className="min-w-0 truncate font-semibold">
+        {shown.join(", ")}
+        {rest > 0 && (
+          <span className="font-normal text-muted">
+            {" "}+ {rest} {rest === 1 ? "other" : "others"}
+          </span>
+        )}
+      </span>
+    </p>
+  );
+}
+
+function areaLine(card: PickCard) {
+  return [card.locality, card.approx ? "approximate pin" : null].filter(Boolean).join(" · ");
+}
+
+/** D: B's lid on the left (rank, count, "creators") plus C's faces; area, then dishes off dish pages. */
+function LidFacesRow({ card, rank, headingLevel, showDishes = true }: RowProps) {
+  const H = headingLevel === 2 ? "h2" : "h3";
+  const route = ROUTE[card.citySlug] ?? ROUTE.delhi;
+  const n = card.creators.length;
+  const area = areaLine(card);
+  return (
+    <li className={`${ROW} flex items-start gap-3 py-3.5`}>
+      <span
+        aria-hidden="true"
+        className="enamel type-lid grid w-16 shrink-0 place-items-center py-1.5 text-center"
+        style={{ background: route.bg, color: route.fg }}
+      >
+        {rank && <span className="text-xs">No.{rank}</span>}
+        <span className="text-3xl">{n}</span>
+        <span className="text-[0.6875rem] font-semibold tracking-normal normal-case">
+          {n === 1 ? "creator" : "creators"}
+        </span>
+      </span>
+      <div className="min-w-0 flex-1">
+        <H className="type-lid text-[1.4rem]">
+          {rank && <span className="sr-only">No.{rank} </span>}
+          <Link href={placeHref(card)} className={ROW_LINK}>
+            {card.placeName}
+          </Link>
+        </H>
+        <span className="sr-only">Picked by {creatorsWord(n)}.</span>
+        <Faces card={card} />
+        {area && <p className="mt-1 truncate text-sm text-muted">{area}</p>}
+        {showDishes && card.dishes.length > 0 && (
+          <p className="mt-0.5 truncate text-sm text-muted">{dishLine(card)}</p>
+        )}
+      </div>
+      <DirectionsIcon card={card} />
+    </li>
+  );
+}
+
+/** E: D with less ink. Rank back in the heading, a slimmer lid, a borderless Directions icon. */
+function QuietLidFacesRow({ card, rank, headingLevel, showDishes = true }: RowProps) {
+  const H = headingLevel === 2 ? "h2" : "h3";
+  const route = ROUTE[card.citySlug] ?? ROUTE.delhi;
+  const n = card.creators.length;
+  const area = areaLine(card);
+  return (
+    <li className={`${ROW} flex items-center gap-3 py-4`}>
+      <span
+        aria-hidden="true"
+        className="enamel type-lid grid w-13 shrink-0 place-items-center self-start py-1.5 text-center"
+        style={{ background: route.bg, color: route.fg }}
+      >
+        <span className="text-2xl">{n}</span>
+        <span className="text-[0.625rem] font-semibold tracking-normal normal-case">
+          {n === 1 ? "creator" : "creators"}
+        </span>
+      </span>
+      <div className="min-w-0 flex-1">
+        <H className="type-lid text-[1.35rem]">
+          {rank && (
+            <span className="mr-1.5 align-[0.15em] text-xs text-muted tabular-nums">No.{rank}</span>
+          )}
+          <Link href={placeHref(card)} className={ROW_LINK}>
+            {card.placeName}
+          </Link>
+        </H>
+        <span className="sr-only">Picked by {creatorsWord(n)}.</span>
+        <Faces card={card} />
+        {(area || (showDishes && card.dishes.length > 0)) && (
+          <p className="mt-1 truncate text-sm text-muted">
+            {[area, showDishes ? dishLine(card) : null].filter(Boolean).join(" · ")}
+          </p>
+        )}
+      </div>
+      <a
+        href={dirHref(card)}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-umami-event="directions"
+        data-umami-event-place={card.placeSlug}
+        className="relative z-10 inline-grid size-11 shrink-0 place-items-center rounded-step text-ink hover:bg-cloth"
+      >
+        <ArrowIcon />
+        <span className="sr-only">Directions to {card.placeName}, opens Google Maps</span>
+      </a>
     </li>
   );
 }
