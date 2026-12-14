@@ -85,4 +85,5 @@ function pass(request: NextRequest, segments: string[], known: PathIndex) {
   return target ? NextResponse.redirect(new URL(target, request.url), 308) : NextResponse.next();
 }
 
-export const config = { matcher: ["/((?!_next/|api/|admin|.*\\..*).*)"] };
+// _vercel/: Vercel Web Analytics posts page views to /_vercel/insights/*.
+export const config = { matcher: ["/((?!_next/|_vercel/|api/|admin|.*\\..*).*)"] };
