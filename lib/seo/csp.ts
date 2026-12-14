@@ -16,7 +16,13 @@ export function buildCsp({
   analytics: boolean;
   dev?: boolean;
 }): string {
-  const script = ["'self'", "'unsafe-inline'", ...(dev ? ["'unsafe-eval'"] : [])];
+  // Vercel Web Analytics serves its script same-origin in production; in development it loads a
+  // debug build from va.vercel-scripts.com.
+  const script = [
+    "'self'",
+    "'unsafe-inline'",
+    ...(dev ? ["'unsafe-eval'", "https://va.vercel-scripts.com"] : []),
+  ];
   const connect = ["'self'", MAP];
   if (analytics) {
     script.push(UMAMI_SCRIPT);
