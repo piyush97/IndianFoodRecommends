@@ -1,0 +1,56 @@
+# Duplicate places found by name similarity (pg_trgm >= 0.45) within 1 km, 2026-12-13.
+# Format: city from-slug into-slug. The second record stays; the first's picks, name (as an alias)
+# and URL (as a 308 redirect) move to it. Apply with:
+#   pnpm tsx --env-file=.env scripts/merge-duplicate-places.mts --pairs ops/duplicate-pairs.txt [--apply]
+#
+# Likely the same shop: a spelling or wording variant at the same pin or the same market.
+delhi sharma-kachori sharma-ji-kachori-wale-2
+delhi vipin-kachori-wale vipin-ji-kachori-wale
+delhi frontier-hotel new-frontier-hotel
+delhi lubhaya-shop ram-lubhaya-shop
+delhi haji-mohammad-hussain-fried-chicken-shop haji-hussain-fried-chicken
+delhi sardarji-omlette-wale sardar-ji-omelette-wale
+delhi pyarelal-sialkot-vegetarian sialkot-pyarelal
+delhi monica-cafe monika-cafe
+delhi ved-prakash-lemon-soda pt-ved-prakash-lemon-wale
+delhi shri-banke-bihari-samosa banke-bihari-samose-wale
+delhi radheshyam-bhature radhey-shyam-chole-bhature
+delhi fateh-chand-hari-chand-kachori fateh-kachori
+delhi data-choley-kulchey data-ram-choley
+delhi amar-ji-ke-special-makhan-wale-chole-kulche amar-ji-chole-kulche
+delhi monu-ke-special-rajma-chawal monu-rajma-and-kadhi-chawal
+delhi shyam shyam-sweets-2
+delhi mohabbat-ka-sherbet mohabbat-sharbat
+delhi rame-chole-bathure rama-chole-bhature
+delhi maheswari-chole-bhature maheshwari-ji-chole
+delhi standard-sweets-lyallpur-wale standard-sweets
+delhi bhogal-cholle-bhature-walla bhogal-bhature
+delhi lotan-ke-kulche-2 lotan-chole-kulche
+delhi lotan-ke-kulche lotan-ji-ke-chole-kulche
+delhi lotan-ke-chole lotan-ji-ke-chole-kulche
+delhi lotan-kulche lotan-ji-ke-chole-kulche
+delhi lotan-ji-chole-kulche-2 lotan-ji-ke-chole-kulche
+delhi sikander-omelette sikandar-omelettes
+delhi sikander-omelet sikandar-omelettes
+delhi sikandar sikandar-omelettes
+delhi jain-chach-bhandar jain-pavitra-chaach-bhandar
+delhi hanuman-mandir-kachori-wala shri-hanuman-kachori
+hyderabad star-bbque-2 star-bbq
+hyderabad pragathi-tiffins pragathi-tiffin-centre
+hyderabad hari-dosa famous-hari-dosa
+hyderabad idly-house hyderabad-idly-house
+jaipur shankar-lal-sharma-puri-wale shankar-lal-sharma-poori-wale
+jaipur daal-pakwan-center shree-shayam-daal-pakwan-center
+lucknow burma-biscuit burma-biscuit-company
+lucknow shukla-chat shukla-chaat-house
+kolkata sree-hari-mistanna-bhandar-2 sree-hari-mistanna-bhandar
+#
+# Needs a look: could be one shop or two branches. Uncomment a line to include it.
+# delhi shyam-sweets shyam-sweets-2            # 231 m, Old Delhi vs Chawri Bazar
+# delhi shyam-sweets-4 shyam-sweets-2          # 642 m, Chandni Chowk vs Chawri Bazar
+# delhi sharma-ji-kachori-wale-2 sharma-ji-kachori-wale  # 636 m, Kamla Nagar vs Shakti Nagar
+# delhi lotan-chole-kulche lotan-ji-ke-chole-kulche      # Daryaganj vs Chawri Bazar, 3 creators each
+# delhi zehra-2 al-zehra                       # 407 m, Matia Mahal vs Jama Masjid
+# delhi bhagirath-doodh-bhandar-2 bhagirath-doodh-bhandar  # 993 m, Sita Bazar vs Chawri Bazaar
+# jaipur babugulli-cafe-restaurant-2 babugulli-cafe-restaurant  # 683 m, Sodala vs Shyam Nagar
+# mumbai pappu-juice-corner pappu-juice-wala   # 563 m, Bhendi Bazar vs JJ Marg
