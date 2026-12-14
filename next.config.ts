@@ -9,7 +9,10 @@ const csp = buildCsp({
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
-  partialPrefetching: true,
+  // Partial Prefetching embeds a second, complete copy of every page's RSC data in its HTML (the
+  // "runtime prefetch" stream) so the client can cache it during hydration. On /delhi that copy was
+  // 830 KB of the 3.1 MB document. Phones on 4G pay for every byte; navigation still prefetches.
+  partialPrefetching: false,
   poweredByHeader: false,
   images: {
     remotePatterns: [
