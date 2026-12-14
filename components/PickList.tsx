@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { cityBySlug } from "../lib/cities";
+import { creatorCount } from "../lib/public/for-browser";
 import { directionsUrl } from "../lib/public/links";
 import type { PickCard } from "../lib/public/queries";
 import { CreatorAvatar } from "./CreatorAvatar";
@@ -78,7 +79,7 @@ function PlaceRow({
 }) {
   const Heading = headingLevel === 2 ? "h2" : "h3";
   const route = ROUTE[card.citySlug] ?? ROUTE.delhi;
-  const n = card.creators.length;
+  const n = creatorCount(card);
   const area = [card.locality, card.approx ? "approximate pin" : null].filter(Boolean).join(" · ");
   const detail = [area, showDishes ? dishLine(card.dishes) : ""].filter(Boolean).join(" · ");
   const alert = card.status !== "open" || card.flagged ? trustNotes(card)[0] : undefined;
@@ -118,7 +119,7 @@ function PlaceRow({
         <span className="sr-only">
           Picked by {n} {n === 1 ? "creator" : "creators"}.
         </span>
-        <Faces creators={card.creators} />
+        <Faces creators={card.creators} count={n} />
         {detail && <p className="mt-1 truncate text-sm text-muted">{detail}</p>}
         {alert && <p className="mt-1 text-sm font-semibold text-ink">{alert}</p>}
         {card.distanceM !== undefined && (
@@ -154,10 +155,10 @@ function dishLine(dishes: string[]): string {
 }
 
 /** Up to four faces and the first name; "+ N others" for the rest. Names are text, so they read aloud. */
-function Faces({ creators }: { creators: PickCard["creators"] }) {
+function Faces({ creators, count }: { creators: PickCard["creators"]; count: number }) {
   const [first] = creators;
   if (!first) return null;
-  const rest = creators.length - 1;
+  const rest = count - 1;
   return (
     <p className="mt-1.5 flex min-w-0 items-center gap-2 text-sm">
       <span className="flex shrink-0 -space-x-1.5" aria-hidden="true">

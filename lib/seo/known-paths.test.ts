@@ -59,6 +59,19 @@ describe("isKnownPath", () => {
     expect(known("/atlantis/page/2")).toBe(false);
   });
 
+  it("stops at the city's last page once the index knows its place count", () => {
+    // 20 on the city page, then 30 a page: 50 places end exactly on page 2.
+    const counted: PathIndex = { ...index, cityPlaces: new Map([["delhi", 50]]) };
+    const at = (path: string) => isKnownPath(path.split("/").filter(Boolean), counted);
+    expect(at("/delhi/page/2")).toBe(true);
+    expect(at("/delhi/page/3")).toBe(false);
+    expect(at("/delhi/page/999")).toBe(false);
+    const exact: PathIndex = { ...index, cityPlaces: new Map([["delhi", 51]]) };
+    expect(isKnownPath(["delhi", "page", "3"], exact)).toBe(true);
+    // A city the counts miss (a new one, before the next reload) keeps every page.
+    expect(at("/mumbai/page/9")).toBe(true);
+  });
+
   it("knows every top-level route directory", () => {
     const dirs = [...readdirSync("app/(public)"), ...readdirSync("app")]
       .filter((name) => !/[.[(_]/.test(name))

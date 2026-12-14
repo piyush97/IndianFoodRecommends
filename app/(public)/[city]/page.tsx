@@ -10,6 +10,7 @@ import { Skeleton } from "../../../components/Skeleton";
 import { CITIES } from "../../../lib/cities";
 import { parseDiet } from "../../../lib/diet";
 import { cachedCity, cachedAreas } from "../data";
+import { forBrowser } from "../../../lib/public/for-browser";
 
 export async function generateMetadata({ params }: PageProps<"/[city]">): Promise<Metadata> {
   const { city } = await params;
@@ -73,7 +74,7 @@ async function City({
         <ListMapToggle
           key={diet ?? "all"}
           citySlug={data.city.slug}
-          cards={data.places}
+          cards={forBrowser(data.places)}
           filter={{ diet }}
           heatmap={!diet}
           toolbar={

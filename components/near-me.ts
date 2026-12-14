@@ -1,3 +1,4 @@
+import { creatorCount } from "../lib/public/for-browser";
 import type { PickCard } from "../lib/public/queries";
 
 export type Point = { lat: number; lng: number };
@@ -45,7 +46,7 @@ export function nearMe(cards: PickCard[], origin: Point): NearMeResult {
     const banded = near.sort(
       (a, b) =>
         Math.floor(a.km / BAND_KM) - Math.floor(b.km / BAND_KM) ||
-        b.creators.length - a.creators.length ||
+        creatorCount(b) - creatorCount(a) ||
         a.km - b.km,
     );
     return { mode: "near", cards: banded.slice(0, 10) };

@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { INITIAL_ROWS, MORE_ROWS } from "../../../../../components/list-size";
+import { MORE_ROWS } from "../../../../../components/list-size";
 import { PageHead } from "../../../../../components/PageHead";
 import { PickList } from "../../../../../components/PickList";
 import { Skeleton } from "../../../../../components/Skeleton";
 import { CITIES } from "../../../../../lib/cities";
+import { firstRowOfPage } from "../../../../../lib/seo/known-paths";
 import { cachedCity } from "../../../data";
+import { forBrowser } from "../../../../../lib/public/for-browser";
 
 /**
  * More of a city's ranked list, so every place is one real link from the city page (wayfinder
@@ -15,7 +17,7 @@ import { cachedCity } from "../../../data";
  * MORE_ROWS, the same step "Show more" takes in place when JavaScript runs.
  */
 function pageRange(n: number): { start: number; end: number } {
-  const start = INITIAL_ROWS + (n - 2) * MORE_ROWS;
+  const start = firstRowOfPage(n);
   return { start, end: start + MORE_ROWS };
 }
 
@@ -65,7 +67,7 @@ async function CityList({ params }: { params: PageProps<"/[city]/page/[n]">["par
         title={`Food vlogger picks in ${data.city.name}`}
         sub={`Places ${start + 1} to ${start + cards.length} of ${data.places.length}, ranked by how many creators picked each one`}
       />
-      <PickList cards={cards} firstRank={start + 1} headingLevel={2} emptyText="" />
+      <PickList cards={forBrowser(cards)} firstRank={start + 1} headingLevel={2} emptyText="" />
       <nav aria-label="More pages" className="flex flex-wrap gap-x-5">
         <Link
           className="inline-flex min-h-11 items-center font-semibold underline"
