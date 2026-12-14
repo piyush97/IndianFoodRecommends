@@ -8,6 +8,7 @@ import { HomeNearMe } from "../../components/HomeNearMe";
 import { SearchBar } from "../../components/SearchBar";
 import { Skeleton } from "../../components/Skeleton";
 import { cachedCities, cachedHome } from "./data";
+import { forBrowser } from "../../lib/public/for-browser";
 
 /**
  * Food first (wayfinder #159): search, then a city's cravings and top five places, then every
@@ -48,7 +49,7 @@ async function HomeLists() {
         cities={byPicks.map((h) => ({
           city: h.city,
           dishes: h.dishes.slice(0, 12),
-          top: h.top.slice(0, 5),
+          top: forBrowser(h.top.slice(0, 5)),
           places: h.places,
         }))}
       />

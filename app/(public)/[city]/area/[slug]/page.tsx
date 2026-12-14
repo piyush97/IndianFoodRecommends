@@ -8,6 +8,7 @@ import { ListMapToggle } from "../../../../../components/ListMapToggle";
 import { mapPoints } from "../../../../../components/map-points";
 import { Skeleton } from "../../../../../components/Skeleton";
 import { cachedArea } from "../../../data";
+import { forBrowser } from "../../../../../lib/public/for-browser";
 
 type Props = PageProps<"/[city]/area/[slug]">;
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -56,11 +57,11 @@ async function AreaContent({ params }: Props) {
       <ListMapToggle
         citySlug={city}
         points={mapPoints(places)}
-        cards={places}
+        cards={forBrowser(places)}
         filter={{ area: slug }}
         list={
           <PickList
-            cards={places}
+            cards={forBrowser(places)}
             headingLevel={2}
             emptyText="No picks in this neighbourhood yet."
           />

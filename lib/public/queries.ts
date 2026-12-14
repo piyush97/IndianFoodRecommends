@@ -18,11 +18,15 @@ export type PickCard = {
   lat: number | null;
   lng: number | null;
   approx: boolean;
+  /** Every creator, or only the first few once `forBrowser` trimmed it; see `creatorCount`. */
   creators: { slug: string; name: string; avatarUrl: string | null }[];
+  /** Set by `forBrowser`, which trims `creators` to the faces a row shows. */
+  creatorCount?: number;
   dishes: string[];
   /** Distinct videos that picked this place. */
   videos: number;
-  proof: { platform: Platform; externalId: string; tsSeconds: number | null; creator: string };
+  /** The video moment that put the place on the list; `forBrowser` drops it. */
+  proof?: { platform: Platform; externalId: string; tsSeconds: number | null; creator: string };
   score: number;
   /** Newest pick date for this place, YYYY-MM-DD. */
   pickedOn: string;

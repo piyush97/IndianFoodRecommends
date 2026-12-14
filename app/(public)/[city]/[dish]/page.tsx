@@ -9,6 +9,7 @@ import { absoluteUrl } from "../../../../lib/seo/site";
 import { ListMapToggle } from "../../../../components/ListMapToggle";
 import { Skeleton } from "../../../../components/Skeleton";
 import { cachedDish } from "../../data";
+import { forBrowser } from "../../../../lib/public/for-browser";
 
 type Params = PageProps<"/[city]/[dish]">["params"];
 
@@ -71,7 +72,7 @@ async function Dish({ params }: { params: Params }) {
       </PageHead>
       <ListMapToggle
         citySlug={data.city.slug}
-        cards={data.places}
+        cards={forBrowser(data.places)}
         filter={{ dish: data.dish.slug }}
         nearMe={{
           headingLevel: 2,
