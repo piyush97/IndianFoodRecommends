@@ -32,14 +32,15 @@ The 5 GB monthly network transfer allowance and how to measure it: [neon-egress.
   Audit rejects: `select extracted->>'place_name', extracted->'autoReview'->>'reason' from recommendations where status='rejected';`
 - Manual run: `pnpm worker ingest`.
 
-## Creator discovery (optional, not installed)
+## Creator discovery (weekly, installed 2026-12-13)
 
 `pnpm worker discover-creators [--city <slug>] [--dry-run]` searches YouTube per city with yt-dlp
 (no API key or quota; at most `MAX_SEARCHES_PER_RUN` = 40 searches a run, logged as `searches`),
 skips channels already in `creators` (opted-out included) or already approved/rejected, scores the
 rest by known approved places named in their last 15 uploads, recency and subscribers, and upserts
 `creator_candidates`. Review them at `/admin/creators`; Approve adds a `creators` row that the next
-ingest reads. To run it weekly:
+ingest reads. The timer runs Sundays 05:00 IST (Saturday 18:30 EST). It only adds candidates; nothing
+goes live until someone approves one. To install it on a new host:
 
 ```bash
 sudo systemctl link /root/Projects/IndianFoodRecommends/ops/ifr-discover.service
@@ -135,6 +136,44 @@ sudo systemctl link /root/Projects/IndianFoodRecommends/ops/ifr-restore-drill.{s
 sudo systemctl enable --now ifr-restore-drill.timer
 sudo systemctl start ifr-restore-drill.service   # run now
 ```
+
+## Backfilling a creator's archive
+
+The daily ingest reads only each creator's newest videos (RSS). A newly approved creator gets older
+videos only from a backfill:
+
+```bash
+YTDLP_BIN=~/.local/bin/yt-dlp pnpm tsx --env-file=.env worker/backfill.ts 60 <creator-slug>...
+```
+
+- `60` is the number of latest videos per creator; videos already ingested are skipped, so a creator
+  with 500 ingested needs a limit above 500 to reach older ones.
+- Ingest holds a global lock. Run one backfill at a time: a second one started alongside does nothing,
+  and the 02:30 ingest skips a night if a backfill still holds the lock.
+- It auto-reviews the new picks and refreshes the site cache when it ends. Expect roughly an hour per
+  20 creators at 60 videos each.
+
+## Duplicate places
+
+Two records for one shop split its creator count (GLOSSARY.md, "Duplicate place").
+`scripts/merge-duplicate-places.mts` merges them with `mergePlaces`: picks move to the record that
+stays, the old name becomes an alias and the old URL a 308 redirect (`place_redirects`). It is a dry
+run unless given `--apply`.
+
+- With no arguments it finds clear-cut pairs only (same OpenStreetMap shop, or the same name within
+  500 m with an approximate pin).
+- `--pairs FILE` merges a reviewed list, one `city from-slug into-slug` per line. Look-alikes found by
+  name similarity go through this, because two spellings can also be two branches.
+
+Take a backup first (`pg_dump -Fc "$DATABASE_URL" -f /var/backups/ifr/ifr-pre-<what>-<date>.dump`).
+Redirects start once the proxy reloads its path index, within about 10 minutes.
+
+Applied so far:
+
+| Date       | What                           | Merges | Backup taken just before                 |
+| ---------- | ------------------------------ | ------ | ---------------------------------------- |
+| 2026-12-13 | clear-cut pairs (no arguments) | 11     | `ifr-pre-redesign-20261213T233639Z.dump` |
+| 2026-12-14 | `ops/duplicate-pairs.txt`      | 40     | `ifr-pre-dupes-20261214T001838Z.dump`    |
 
 ## Merging
 

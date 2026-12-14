@@ -3,6 +3,10 @@
 # and URL (as a 308 redirect) move to it. Apply with:
 #   pnpm tsx --env-file=.env scripts/merge-duplicate-places.mts --pairs ops/duplicate-pairs.txt [--apply]
 #
+# APPLIED to production on 2026-12-14 (40 merges). The uncommented lines below are done; rerunning
+# them fails because the merged slugs are gone. To merge one of the commented pairs, put it in a new
+# file and run that, so this one stays a record of what was applied.
+#
 # Likely the same shop: a spelling or wording variant at the same pin or the same market.
 delhi sharma-kachori sharma-ji-kachori-wale-2
 delhi vipin-kachori-wale vipin-ji-kachori-wale
