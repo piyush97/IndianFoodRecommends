@@ -1,6 +1,5 @@
 import { connection } from "next/server";
 import { cachedAllCards } from "../../(public)/data";
-import { forBrowser } from "../../../lib/public/for-browser";
 
 // Same cards as the lists, nothing per-visitor: coordinates are matched on the device.
 export async function GET() {
@@ -8,8 +7,8 @@ export async function GET() {
   await connection();
   try {
     return Response.json(
-      { cards: forBrowser(await cachedAllCards()) },
-      { headers: { "cache-control": "public, s-maxage=300, stale-while-revalidate=300" } },
+      { cards: await cachedAllCards() },
+      { headers: { "cache-control": "public, s-maxage=3600, stale-while-revalidate=86400" } },
     );
   } catch (error) {
     console.error("near-index", error);

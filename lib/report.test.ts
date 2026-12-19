@@ -31,10 +31,21 @@ describeDb("createReport", () => {
 
   it("stores a valid report with the hash, not the IP", async () => {
     const res = await createReport(db, { placeId: 1, kind: "closed" }, hashIp("1.2.3.4", "s"), now);
-    expect(res).toEqual({ ok: true });
+    expect(res).toEqual({ ok: true, flagged: false });
     const [row] = await db.select().from(schema.reports);
     expect(row).toMatchObject({ placeId: 1, kind: "closed" });
     expect(row.ipHash).not.toBe("1.2.3.4");
+  });
+
+  it("says flagged only for the report that makes the place flagged", async () => {
+    const report = (ip: string, kind: "closed" | "moved" | "other" = "closed") =>
+      createReport(db, { placeId: 1, kind }, hashIp(ip, "s"), now);
+    expect(await report("1.1.1.1")).toEqual({ ok: true, flagged: false });
+    expect(await report("1.1.1.1")).toEqual({ ok: true, flagged: false }); // same visitor again
+    expect(await report("2.2.2.2", "other")).toEqual({ ok: true, flagged: false });
+    expect(await report("2.2.2.2")).toEqual({ ok: true, flagged: false });
+    expect(await report("3.3.3.3", "moved")).toEqual({ ok: true, flagged: true });
+    expect(await report("4.4.4.4")).toEqual({ ok: true, flagged: false }); // already flagged
   });
 
   it("returns 404 for an unknown place and writes nothing", async () => {
@@ -76,6 +87,7 @@ describeDb("createReport", () => {
     for (let i = 0; i < 5; i++) {
       expect(await createReport(db, { placeId: 1, kind: "other" }, "same", now)).toEqual({
         ok: true,
+        flagged: false,
       });
     }
     expect(await createReport(db, { placeId: 1, kind: "other" }, "same", now)).toEqual({
@@ -85,6 +97,7 @@ describeDb("createReport", () => {
     expect(await db.select().from(schema.reports)).toHaveLength(5);
     expect(await createReport(db, { placeId: 1, kind: "other" }, "different", now)).toEqual({
       ok: true,
+      flagged: false,
     });
   });
 });

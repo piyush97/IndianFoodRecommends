@@ -3,17 +3,17 @@
  * Neon bills network transfer (bytes leaving the database), and the free allowance is 5 GB a
  * month, so a read that quietly grows from 500 KB to 5 MB is a cost, not only a slow query.
  * `pnpm egress` measures these against a real database; each budget is about 1.5x what the read
- * cost on 2026-12-13 (2,297 approved picks, 1,947 places, 8 cities), so it trips as data grows
+ * cost on 2026-12-18 (3,415 visible picks, 2,731 places, 8 cities), so it trips as data grows
  * and someone decides whether to raise it or shrink the read.
  */
 export const BUDGETS_BYTES = {
   "proxy fingerprint": 1_000,
-  "proxy index": 700_000,
-  "near-index cards": 1_600_000,
-  "home (every city)": 1_600_000,
-  "city (largest)": 900_000,
-  "agree (largest)": 200_000,
-  sitemap: 550_000,
+  "proxy index": 280_000,
+  "near-index cards": 1_100_000,
+  "home (every city)": 340_000,
+  "city (largest)": 490_000,
+  "agree (largest)": 155_000,
+  sitemap: 760_000,
 } as const;
 
 export type Measurement = { name: string; bytes: number };

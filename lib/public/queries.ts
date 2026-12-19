@@ -48,15 +48,14 @@ type City = { slug: string; name: string };
 
 /** One visible pick: approved, from a creator who has not opted out. */
 type Row = {
-  recId: number;
   placeId: number;
   tsSeconds: number | null;
-  note: string | null;
-  reviewedAt: Date | null;
-  createdAt: Date;
+  /** Only when `visibleRows` was asked for notes: the place page is the one reader. */
+  note?: string | null;
+  /** The video's publish date (midnight UTC), or when the pick was stored if that is unknown. */
+  pickedAt: Date;
   platform: Platform;
   externalId: string;
-  publishedOn: string | null;
   citySlug: string;
   creatorSlug: string;
   creatorName: string;
@@ -66,9 +65,7 @@ type Row = {
   locality: string | null;
   lat: number | null;
   lng: number | null;
-  osmId: string | null;
-  googlePlaceId: string | null;
-  lastVerified: string | null;
+  approx: boolean;
   status: PlaceStatus;
   statusChangedAt: Date | null;
   dishSlug: string;
@@ -85,10 +82,16 @@ async function findCity(db: Db, slug: string): Promise<(City & { id: number }) |
 
 const dietWhere = (diet?: DietFilter): SQL[] => (diet ? [eq(schema.dishes.diet, diet)] : []);
 
-/** Closed places are hidden unless `includeClosed`: only a place page and a shared list still show them. */
+/**
+ * Closed places are hidden unless `includeClosed`: only a place page and a shared list still show them.
+ *
+ * Every byte selected here crosses Neon's metered network once per row, and a city has thousands of
+ * rows. So a row carries the creator's id, not their name and avatar URL (130 bytes, repeated on
+ * every pick); those come from one small `creators` read for just the ids present.
+ */
 async function visibleRows(
   db: Db,
-  opts: { includeClosed?: boolean },
+  opts: { includeClosed?: boolean; notes?: boolean },
   ...filters: SQL[]
 ): Promise<Row[]> {
   const r = schema.recommendations;
@@ -96,29 +99,25 @@ async function visibleRows(
   const c = schema.creators;
   const p = schema.places;
   const d = schema.dishes;
-  return db
+  const rows = await db
     .select({
-      recId: r.id,
       placeId: p.id,
       tsSeconds: r.tsSeconds,
-      note: r.note,
-      reviewedAt: r.reviewedAt,
-      createdAt: r.createdAt,
+      ...(opts.notes && { note: r.note }),
+      pickedAt:
+        sql<Date>`coalesce(${s.publishedOn}::timestamp at time zone 'UTC', ${r.createdAt})`.mapWith(
+          r.createdAt,
+        ),
       platform: s.platform,
       externalId: s.externalId,
-      publishedOn: s.publishedOn,
       citySlug: schema.cities.slug,
-      creatorSlug: c.slug,
-      creatorName: c.name,
-      creatorAvatarUrl: c.avatarUrl,
+      creatorId: s.creatorId,
       placeSlug: p.slug,
       placeName: p.name,
       locality: p.locality,
       lat: p.lat,
       lng: p.lng,
-      osmId: p.osmId,
-      googlePlaceId: p.googlePlaceId,
-      lastVerified: p.lastVerified,
+      approx: sql<boolean>`coalesce(${p.osmId} like 'approx:%', false)`,
       status: p.status,
       statusChangedAt: p.statusChangedAt,
       dishSlug: d.slug,
@@ -139,10 +138,33 @@ async function visibleRows(
       ),
     )
     .orderBy(r.id);
+  const creators = await creatorsById(
+    db,
+    rows.map((row) => row.creatorId),
+  );
+  return rows.map(({ creatorId, ...row }) => {
+    const creator = creators.get(creatorId)!;
+    return {
+      ...row,
+      creatorSlug: creator.slug,
+      creatorName: creator.name,
+      creatorAvatarUrl: creator.avatarUrl,
+    };
+  });
 }
 
-function pickedAt(row: Row): Date {
-  return row.publishedOn ? new Date(`${row.publishedOn}T00:00:00Z`) : row.createdAt;
+type CreatorFace = { slug: string; name: string; avatarUrl: string | null };
+
+/** Name and avatar for each creator id, in one query. */
+async function creatorsById(db: Db, ids: number[]): Promise<Map<number, CreatorFace>> {
+  const wanted = [...new Set(ids)];
+  if (wanted.length === 0) return new Map();
+  const c = schema.creators;
+  const rows = await db
+    .select({ id: c.id, slug: c.slug, name: c.name, avatarUrl: c.avatarUrl })
+    .from(c)
+    .where(sql`${c.id} = any(${`{${wanted.map((id) => Math.trunc(id)).join(",")}}`}::int[])`);
+  return new Map(rows.map(({ id, ...face }) => [id, face]));
 }
 
 /** Groups rows by place, ranked by `compareCards`. `flags` comes from one `flaggedPlaces` call. */
@@ -162,7 +184,7 @@ function toCards(
         { slug: g.creatorSlug, name: g.creatorName, avatarUrl: g.creatorAvatarUrl },
       ]),
     );
-    const newest = new Date(Math.max(...group.map((g) => pickedAt(g).getTime())));
+    const newest = new Date(Math.max(...group.map((g) => g.pickedAt.getTime())));
     const proof = group.find((g) => g.tsSeconds !== null) ?? first;
     return {
       citySlug: first.citySlug,
@@ -171,7 +193,7 @@ function toCards(
       locality: first.locality,
       lat: first.lat,
       lng: first.lng,
-      approx: first.osmId?.startsWith("approx:") ?? false,
+      approx: first.approx,
       creators: [...creators.values()],
       dishes: [...new Set(group.map((g) => g.dishName))],
       videos: new Set(group.map((g) => g.externalId)).size,
@@ -230,52 +252,99 @@ export async function listActiveCities(db: Db) {
   return rows.sort((a, b) => order.indexOf(a.slug) - order.indexOf(b.slug));
 }
 
-/** One load for the home and city pages: both need the same rows and the full ranking. */
-async function cityPicks(db: Db, citySlug: string, now: Date, diet?: DietFilter) {
-  const city = await findCity(db, citySlug);
-  if (!city) return null;
-  const rows = await visibleRows(db, {}, eq(schema.places.cityId, city.id), ...dietWhere(diet));
-
-  const dishNames = new Map(rows.map((r) => [r.dishSlug, r.dishName]));
-  const creatorDetails = new Map(
-    rows.map((r) => [
-      r.creatorSlug,
-      { slug: r.creatorSlug, name: r.creatorName, avatarUrl: r.creatorAvatarUrl },
-    ]),
-  );
-  const dishes = [...countBy(rows, (r) => r.dishSlug)]
-    .map(([slug, picks]) => ({ slug, name: dishNames.get(slug)!, picks }))
+/** Picks per dish, most first; the city page's dish chips. */
+function dishCounts(rows: Row[]) {
+  const names = new Map(rows.map((r) => [r.dishSlug, r.dishName]));
+  return [...countBy(rows, (r) => r.dishSlug)]
+    .map(([slug, picks]) => ({ slug, name: names.get(slug)!, picks }))
     .sort((a, b) => b.picks - a.picks || a.name.localeCompare(b.name));
-  const creators = [...countBy(rows, (r) => r.creatorSlug)]
-    .map(([slug, picks]) => ({ ...creatorDetails.get(slug)!, picks }))
-    .sort((a, b) => b.picks - a.picks || a.name.localeCompare(b.name));
-
-  const latestFirst = [...rows].sort(
-    (a, b) => (b.reviewedAt ?? b.createdAt).getTime() - (a.reviewedAt ?? a.createdAt).getTime(),
-  );
-  const recentPlaces = [...new Set(latestFirst.map((r) => r.placeSlug))].slice(0, 6);
-  const ranked = await cardsWithFlags(db, rows, now);
-  const cards = new Map(ranked.map((c) => [c.placeSlug, c]));
-  const recent = recentPlaces.map((slug) => cards.get(slug)!);
-
-  return {
-    city: { slug: city.slug, name: city.name },
-    dishes,
-    creators,
-    recent,
-    ranked,
-  };
 }
 
+/** How many places the home page shows per city before "see all". */
+const HOME_TOP = 6;
+
+/**
+ * The home page's summary of a city: dish and creator counts, how many places and agreed places it
+ * has, and its top places. Everything but the top cards is counted in SQL, and the top is chosen
+ * there too, so this reads a few KB instead of every pick in the city (Delhi's are 600 KB).
+ */
 export async function getHome(db: Db, citySlug: string, now = new Date(), diet?: DietFilter) {
-  const picks = await cityPicks(db, citySlug, now, diet);
-  if (!picks) return null;
-  const { ranked, ...home } = picks;
+  const city = await findCity(db, citySlug);
+  if (!city) return null;
+  // The `v` CTE repeats the visibleRows filter; change both together.
+  const visible = sql`
+    with v as (
+      select p.id as place_id, s.creator_id, s.external_id, d.slug as dish_slug, d.name as dish_name,
+        coalesce(p.osm_id like 'approx:%', false) as approx,
+        coalesce(s.published_on::timestamp at time zone 'UTC', r.created_at) as picked_at
+      from recommendations r
+      join sources s on s.id = r.source_id
+      join creators c on c.id = s.creator_id
+      join places p on p.id = r.place_id
+      join dishes d on d.id = r.dish_id
+      where r.status = 'approved' and c.opted_out = false and p.status <> 'closed'
+        and p.city_id = ${city.id} ${diet ? sql`and d.diet = ${diet}` : sql``}
+    )`;
+  const counts = (await db.execute(sql`${visible}
+    select 'dish' as kind, dish_slug as key, max(dish_name) as name, count(*)::int as n
+      from v group by dish_slug
+    union all select 'creator', creator_id::text, null, count(*)::int from v group by creator_id
+    union all select 'places', null, null, count(distinct place_id)::int from v
+    union all select 'agree', null, null, count(*)::int from (
+      select place_id from v group by place_id having count(distinct creator_id) >= 2) agreed
+  `)) as unknown as { kind: string; key: string | null; name: string | null; n: number }[];
+  // rankScore and compareCards up to the place name, in SQL. rank() gives ties one rank, so every
+  // place tied with the last one shown comes back and compareCards breaks the tie below.
+  const top = (await db.execute(sql`${visible},
+    per_place as (
+      select place_id, count(distinct creator_id) as creators, max(picked_at) as newest,
+        count(distinct external_id) as videos, count(distinct dish_name) as dishes, bool_or(approx) as approx
+      from v group by place_id
+    ),
+    scored as (
+      select place_id, videos, dishes, approx, (newest at time zone 'UTC')::date as picked_on,
+        creators * 10 + case
+          when extract(epoch from (${now.toISOString()}::timestamptz - newest)) <= 30 * 86400 then 5
+          when extract(epoch from (${now.toISOString()}::timestamptz - newest)) <= 90 * 86400 then 3
+          when extract(epoch from (${now.toISOString()}::timestamptz - newest)) <= 365 * 86400 then 1
+          else 0 end as score
+      from per_place
+    )
+    select place_id from (
+      select place_id, rank() over (order by score desc, videos desc, dishes desc, approx, picked_on desc) as rk
+      from scored
+    ) ranked where rk <= ${HOME_TOP}
+  `)) as unknown as { place_id: number }[];
+
+  const topRows = top.length
+    ? await visibleRows(
+        db,
+        {},
+        inArray(
+          schema.places.id,
+          top.map((t) => t.place_id),
+        ),
+        ...dietWhere(diet),
+      )
+    : [];
+  const faces = await creatorsById(
+    db,
+    counts.filter((c) => c.kind === "creator").map((c) => Number(c.key)),
+  );
+  const total = (kind: string) => counts.find((c) => c.kind === kind)?.n ?? 0;
   return {
-    ...home,
-    top: ranked.slice(0, 6),
-    places: ranked.length,
-    agreeCount: ranked.filter(isAgreed).length,
+    city: { slug: city.slug, name: city.name },
+    dishes: counts
+      .filter((c) => c.kind === "dish")
+      .map((c) => ({ slug: c.key!, name: c.name!, picks: c.n }))
+      .sort((a, b) => b.picks - a.picks || a.name.localeCompare(b.name)),
+    creators: counts
+      .filter((c) => c.kind === "creator")
+      .map((c) => ({ ...faces.get(Number(c.key))!, picks: c.n }))
+      .sort((a, b) => b.picks - a.picks || a.name.localeCompare(b.name)),
+    top: (await cardsWithFlags(db, topRows, now)).slice(0, HOME_TOP),
+    places: total("places"),
+    agreeCount: total("agree"),
   };
 }
 
@@ -334,9 +403,14 @@ export async function getAgree(db: Db, citySlug: string, now = new Date()) {
 }
 
 export async function getCity(db: Db, citySlug: string, now = new Date(), diet?: DietFilter) {
-  const picks = await cityPicks(db, citySlug, now, diet);
-  if (!picks) return null;
-  return { city: picks.city, dishes: picks.dishes, places: picks.ranked };
+  const city = await findCity(db, citySlug);
+  if (!city) return null;
+  const rows = await visibleRows(db, {}, eq(schema.places.cityId, city.id), ...dietWhere(diet));
+  return {
+    city: { slug: city.slug, name: city.name },
+    dishes: dishCounts(rows),
+    places: await cardsWithFlags(db, rows, now),
+  };
 }
 
 export async function getDishInCity(db: Db, citySlug: string, dishSlug: string, now = new Date()) {
@@ -462,19 +536,23 @@ export async function getPlace(db: Db, citySlug: string, placeSlug: string, now 
   // Direct links and shared pages keep working after a place closes, so this one includes closed.
   const rows = await visibleRows(
     db,
-    { includeClosed: true },
+    { includeClosed: true, notes: true },
     eq(schema.places.cityId, city.id),
     eq(schema.places.slug, placeSlug),
   );
   if (rows.length === 0) return null;
   const first = rows[0];
   const flags = await flaggedPlaces(db, [first.placeId], now);
-  // Kept out of visibleRows: only this page needs the schedule, and list queries should not carry it.
-  const [hours] = await db
-    .select({ openingWeek: schema.places.openingWeek })
+  // Kept out of visibleRows: only this page needs these, and list queries should not carry them.
+  const [details] = await db
+    .select({
+      openingWeek: schema.places.openingWeek,
+      googlePlaceId: schema.places.googlePlaceId,
+      lastVerified: schema.places.lastVerified,
+    })
     .from(schema.places)
     .where(eq(schema.places.id, first.placeId));
-  const newest = new Date(Math.max(...rows.map((r) => pickedAt(r).getTime())));
+  const newest = new Date(Math.max(...rows.map((r) => r.pickedAt.getTime())));
 
   const creatorsPerDish = new Map<string, { slug: string; name: string; creators: Set<string> }>();
   for (const row of rows) {
@@ -496,16 +574,16 @@ export async function getPlace(db: Db, citySlug: string, placeSlug: string, now 
       locality: first.locality,
       lat: first.lat,
       lng: first.lng,
-      approx: first.osmId?.startsWith("approx:") ?? false,
-      lastVerified: first.lastVerified,
+      approx: first.approx,
+      lastVerified: details?.lastVerified ?? null,
       status: first.status,
       statusChangedAt: first.statusChangedAt?.toISOString() ?? null,
       flagged: flags.has(first.placeId),
       flagKind: flags.get(first.placeId),
       pickedOn: newest.toISOString().slice(0, 10),
       // "none" marks a lookup that found no confident match.
-      googlePlaceId: first.googlePlaceId === "none" ? null : first.googlePlaceId,
-      openingWeek: hours?.openingWeek ?? null,
+      googlePlaceId: details?.googlePlaceId === "none" ? null : (details?.googlePlaceId ?? null),
+      openingWeek: details?.openingWeek ?? null,
     },
     nearby: await nearbyCards(
       db,
@@ -513,7 +591,7 @@ export async function getPlace(db: Db, citySlug: string, placeSlug: string, now 
         slug: first.placeSlug,
         lat: first.lat,
         lng: first.lng,
-        approx: first.osmId?.startsWith("approx:") ?? false,
+        approx: first.approx,
       },
       now,
     ),
@@ -524,7 +602,7 @@ export async function getPlace(db: Db, citySlug: string, placeSlug: string, now 
       platform: r.platform,
       externalId: r.externalId,
       tsSeconds: r.tsSeconds,
-      note: r.note,
+      note: r.note ?? null,
       creator: { slug: r.creatorSlug, name: r.creatorName },
       dish: r.dishName,
     })),

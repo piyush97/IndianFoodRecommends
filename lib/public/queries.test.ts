@@ -95,7 +95,17 @@ describeDb("public queries", () => {
     const chole = home?.dishes.find((d) => d.slug === "chole-bhature");
     expect(chole?.picks).toBe(3);
     expect(home?.creators.map((c) => c.slug)).not.toContain("gone");
-    expect(home?.recent.map((p) => p.placeSlug)).not.toContain("d");
+    expect(home?.top.map((p) => p.placeSlug)).not.toContain("d");
+    expect(home?.places).toBe(2);
+    expect(home?.agreeCount).toBe(1);
+  });
+
+  it("summarises the home page in SQL exactly as the full city ranking would", async () => {
+    const [home, city] = await Promise.all([getHome(db, "delhi", now), getCity(db, "delhi", now)]);
+    expect(home?.top).toEqual(city?.places.slice(0, 6));
+    expect(home?.places).toBe(city?.places.length);
+    expect(home?.agreeCount).toBe(city?.places.filter((p) => p.creators.length >= 2).length);
+    expect(home?.dishes).toEqual(city?.dishes);
   });
 
   it("gives the home page the city's top places by rank", async () => {
@@ -176,7 +186,7 @@ describeDb("public queries", () => {
       expect(city?.places.map((p) => p.placeSlug)).not.toContain("e");
       expect(city?.dishes.map((d) => d.slug)).not.toContain("zorbadish");
       const home = await getHome(db, "delhi", now);
-      expect([...home!.top, ...home!.recent].map((p) => p.placeSlug)).not.toContain("e");
+      expect(home!.top.map((p) => p.placeSlug)).not.toContain("e");
       expect(home?.creators.map((c) => c.slug)).not.toContain("closedonly");
       expect((await getDishInCity(db, "delhi", "zorbadish", now))?.places).toEqual([]);
       expect((await getDishPicks(db, ["zorbadish"], now)).map((c) => c.placeSlug)).toEqual([]);

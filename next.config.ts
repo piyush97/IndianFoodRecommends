@@ -47,7 +47,7 @@ const nextConfig: NextConfig = {
         // crawler visit re-read ~360 KB from Neon. The worker's daily run is the only thing that changes it.
         source: "/sitemap.xml",
         headers: [
-          { key: "Cache-Control", value: "public, s-maxage=3600, stale-while-revalidate=86400" },
+          { key: "Cache-Control", value: "public, s-maxage=86400, stale-while-revalidate=86400" },
         ],
       },
     ];

@@ -50,33 +50,44 @@ export async function loadFingerprint(db: Db): Promise<string> {
   return rows[0].fingerprint;
 }
 
+/**
+ * The index arrives as a few dozen rows, one per kind and city, each a space-separated list of
+ * slugs (slugs are `[a-z0-9-]`). As one row per slug it was ~12,000 rows and 550 KB over the Neon
+ * connection, most of it per-row framing and the repeated city prefix; this is about a quarter.
+ */
 export async function loadIndex(db: Db): Promise<PathIndex> {
   const rows = (await db.execute(sql`
-    select 'place' as kind, ci.slug || '/' || p.slug as slug, null as target
+    with approved as (
+      select distinct r.place_id, r.dish_id from recommendations r where r.status = 'approved'
+    )
+    select 'place' as kind, ci.slug as city, string_agg(p.slug, ' ') as slugs
     from places p join cities ci on ci.id = p.city_id
-    where exists (select 1 from recommendations r where r.place_id = p.id and r.status = 'approved')
-    union
-    select 'dish', ci.slug || '/' || d.slug, null
-    from recommendations r
-    join places p on p.id = r.place_id
+    where p.id in (select place_id from approved)
+    group by ci.slug
+    union all
+    select 'dish', ci.slug, string_agg(distinct d.slug, ' ')
+    from approved a
+    join places p on p.id = a.place_id
     join cities ci on ci.id = p.city_id
-    join dishes d on d.id = r.dish_id
-    where r.status = 'approved'
-    union
-    select 'creator', slug, null from creators
-    union select 'area',ci.slug || '/' || a.slug, null from areas a join cities ci on ci.id=a.city_id
-    union select 'walk',ci.slug || '/' || w.slug, null from food_walks w join cities ci on ci.id=w.city_id
-    union select 'redirect', ci.slug || '/' || pr.old_slug, p.slug
-    from place_redirects pr join places p on p.id = pr.place_id join cities ci on ci.id = p.city_id
-    union
-    select 'count', ci.slug, count(distinct p.id)::text
+    join dishes d on d.id = a.dish_id
+    group by ci.slug
+    union all select 'creator', null, string_agg(slug, ' ') from creators
+    union all select 'area', ci.slug, string_agg(a.slug, ' ')
+      from areas a join cities ci on ci.id = a.city_id group by ci.slug
+    union all select 'walk', ci.slug, string_agg(w.slug, ' ')
+      from food_walks w join cities ci on ci.id = w.city_id group by ci.slug
+    union all select 'redirect', ci.slug, string_agg(pr.old_slug || '>' || p.slug, ' ')
+      from place_redirects pr join places p on p.id = pr.place_id join cities ci on ci.id = p.city_id
+      group by ci.slug
+    union all
+    select 'count', ci.slug, count(*)::text
     from places p join cities ci on ci.id = p.city_id
-    where exists (select 1 from recommendations r where r.place_id = p.id and r.status = 'approved')
+    where p.id in (select place_id from approved)
     group by ci.slug
   `)) as unknown as {
     kind: "place" | "dish" | "creator" | "area" | "walk" | "redirect" | "count";
-    slug: string;
-    target: string | null;
+    city: string | null;
+    slugs: string | null;
   }[];
   const index: PathIndex = {
     places: new Set(),
@@ -88,16 +99,21 @@ export async function loadIndex(db: Db): Promise<PathIndex> {
   const bucket = {
     place: index.places,
     dish: index.dishes,
-    creator: index.creators,
     area: index.areas,
     walk: index.walks!,
   };
   index.redirects = new Map();
   index.cityPlaces = new Map();
-  for (const { kind, slug, target } of rows) {
-    if (kind === "redirect") index.redirects.set(slug, target!);
-    else if (kind === "count") index.cityPlaces.set(slug, Number(target));
-    else bucket[kind].add(slug);
+  for (const { kind, city, slugs } of rows) {
+    if (!slugs) continue;
+    if (kind === "count") index.cityPlaces.set(city!, Number(slugs));
+    else if (kind === "creator") for (const slug of slugs.split(" ")) index.creators.add(slug);
+    else if (kind === "redirect")
+      for (const pair of slugs.split(" ")) {
+        const [from, to] = pair.split(">");
+        index.redirects.set(`${city}/${from}`, to);
+      }
+    else for (const slug of slugs.split(" ")) bucket[kind].add(`${city}/${slug}`);
   }
   return index;
 }
