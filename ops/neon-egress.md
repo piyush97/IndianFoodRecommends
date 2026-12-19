@@ -68,6 +68,9 @@ on purpose, not to ignore it.
    merged PR costs one cold fill of every cached read. Group merges and dependency updates; on
    2026-12-13 seven PRs merged in a day. Next.js 16.5+ built with Turbopack keeps
    `"use cache: remote"` entries across deploys.
+8. **CI makes a Neon branch only for a PR that changes `db/migrations`.** Each branch starts a
+   compute on the production project, and while Neon has suspended the project for quota, the
+   request fails with HTTP 423. Before 2026-12-18 that failed the `db` job on every PR.
 
 ## Find the next biggest reader
 
