@@ -1,5 +1,6 @@
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
+import { requireLocalDbUrl } from "../db/local-url";
 import * as schema from "../db/schema";
 import { truncateAll } from "../db/test-db";
 import { readLocalities, syncAreas } from "../lib/areas";
@@ -7,9 +8,7 @@ import { refreshWalks, refreshHeatmap } from "../lib/worker/geo";
 
 /** Wipes DATABASE_URL and inserts one approved pick for the E2E flow. Never point at prod. */
 async function main(): Promise<void> {
-  const url = process.env.DATABASE_URL;
-  if (!url || /neon\.tech|vercel/.test(url))
-    throw new Error("e2e seed refuses a missing or hosted DATABASE_URL");
+  const url = requireLocalDbUrl(process.env.DATABASE_URL, "DATABASE_URL (e2e seed)");
   const client = postgres(url, { max: 1 });
   const db = drizzle(client, { schema });
   try {
