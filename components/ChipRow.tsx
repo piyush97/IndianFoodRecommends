@@ -20,7 +20,7 @@ export function ChipRow({
           <li key={item.href}>
             <Link
               href={item.href}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-step)] px-3 text-sm font-semibold whitespace-nowrap no-underline shadow-[inset_0_0_0_1.5px_var(--color-line)] hover:bg-cloth hover:shadow-[inset_0_0_0_1.5px_var(--color-ink)]"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-step)] px-3 text-sm font-semibold whitespace-nowrap no-underline border border-line-strong hover:border-ink"
             >
               {item.name}
               {item.count !== undefined && (

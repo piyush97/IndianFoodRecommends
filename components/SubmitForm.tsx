@@ -41,7 +41,7 @@ export function SubmitForm({
 
   if (status === "done") {
     return (
-      <p role="status" className="rounded-[var(--radius-step)] border border-line p-4">
+      <p role="status" className="border-y border-line py-4">
         Thanks. We check every suggestion against the video before it shows.
       </p>
     );

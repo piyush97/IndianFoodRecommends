@@ -1,143 +1,35 @@
 # Indian Food Recommends
 
-Where Indian food vloggers say to eat, ranked by how many different creators picked each place,
-with a link to the exact moment in the video.
+Where Indian food vloggers say to eat: each approved pick names the creator and dish and links to that moment in their video.
 
-**Live site:** https://indian-food-recommends.vercel.app
+![Home page: Delhi places ranked by how many distinct food creators picked them](docs/screenshots/home.png)
 
-Every listing shows the creator, the dish, the timestamp and a link to the source video. Ranking
-is the count of distinct creators who recommended the place, never payment or anonymous star
-ratings. Picks are pulled from creator uploads, checked against the video before publishing, and
-a creator can opt out.
+## Why it exists
 
-## Screenshots
+Food discovery usually runs on anonymous star ratings and paid placement. This project records a creator's recommendation instead: the place, the dish and the timestamp in their own video, ranked by how many different creators picked the place. Nothing is published until the pick is checked against the video's title and description, and creators can opt out.
 
-| Home: picks ranked by creator count                                                         | Place page: what creators ordered                                                                                            |
-| ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| ![Home page listing Delhi picks with creator avatars and counts](docs/screenshots/home.png) | ![Nand Di Hatti place page with directions and dishes creators ordered](docs/screenshots/place.png)                          |
-| **Creators directory**                                                                      | **Mobile city page**                                                                                                         |
-| ![Creators directory with channel avatars and pick counts](docs/screenshots/creators.png)   | <img src="docs/screenshots/mobile.png" alt="Delhi city page on a phone with diet filter and list or map toggle" width="300"> |
+## Quickstart
 
-## What is built
-
-- **Public:** home, city, dish-in-city, place, creator, neighbourhood, food walk, search
-  (typo-tolerant, Hindi transliteration aware), shareable eat list, suggest-a-pick, about.
-- **Ranking:** `distinct_creators × 10 + recency bonus`, with documented tie-breaks. The rule is
-  published on the about page.
-- **Ingest worker:** channel feed plus a yt-dlp archive fallback, LLM extraction, verifier check,
-  geocoding, deduplication, and a daily run recorded in `worker_runs`.
-- **Admin:** review queue, stale places, visitor reports, duplicate dishes and places, search
-  misses, and the last 30 worker runs.
-- **Operations:** systemd timers, nightly backups with a monthly restore drill, failure alerting,
-  migration safety checks in CI, OpenTelemetry spans, a Postgres rate limiter.
-
-## How a pick gets published
-
-```mermaid
-flowchart LR
-  A[Creator upload] --> B[Extract picks<br/>LLM]
-  B --> C{Video text<br/>supports it?}
-  C -- yes --> D[Match place + dish]
-  D --> E[Publish<br/>approved]
-  C -- no --> F[Rejected<br/>reason recorded]
-  C -- text unavailable --> G[no-video-text<br/>retryable, never published]
-  E --> H[Public pages<br/>revalidated]
-```
-
-Full diagrams, data model and failure behaviour: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
-Decisions and their trade-offs: [`docs/adr/`](docs/adr/).
-
-## Local development
-
-Follow the [local setup guide](CONTRIBUTING.md#setup) to start Postgres with PostGIS, seed the app,
-and optionally create a separate database for integration tests.
-
-## Environment
-
-| Variable                                   | Required   | What it is                                              |
-| ------------------------------------------ | ---------- | ------------------------------------------------------- |
-| `DATABASE_URL`                             | yes        | Postgres (PostGIS + pg_trgm)                            |
-| `DATABASE_URL_TEST`                        | for tests  | Separate database; integration tests skip without it    |
-| `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL` | for ingest | Any OpenAI-compatible endpoint for pick extraction      |
-| `TYPESAFE_API_KEY`                         | for ingest | Verifier that checks a pick against its video           |
-| `REPORT_SALT`                              | yes        | Salt for hashing reporter addresses                     |
-| `AUTH_SECRET`, `AUTH_TRUST_HOST`           | for admin  | Admin sign-in                                           |
-| `ADMIN_EMAILS`                             | for admin  | Who may open `/admin`                                   |
-| `REVALIDATE_SECRET`                        | yes        | Worker to site cache revalidation                       |
-| `SITE_URL`                                 | for ingest | Worker-to-site cache revalidation origin                |
-| `NEXT_PUBLIC_SITE_URL`                     | yes        | Canonical origin for share links, OG images and sitemap |
-| `NOMINATIM_USER_AGENT`                     | optional   | Contact string sent to OpenStreetMap Nominatim          |
-| `NEXT_PUBLIC_OPTOUT_EMAIL`                 | optional   | Creator opt-out contact; unset shows "coming soon"      |
-| `YTDLP_BIN`                                | optional   | Archive access past the feed window                     |
-
-`GOOGLE_MAPS_API_KEY` and `NEXT_PUBLIC_UMAMI_WEBSITE_ID` are optional; without them the rating
-line and analytics are simply absent.
-
-## Worker commands
+Requires Node.js 22+, pnpm 9.15.9 and Docker. Start local Postgres with PostGIS:
 
 ```bash
-pnpm worker ingest            # pull new uploads, extract, auto-review
-pnpm worker review            # decide picks still pending
-pnpm worker retry-unchecked   # re-check picks rejected for lack of video text
-pnpm worker dedupe-places     # list one shop saved twice; --apply merges
-pnpm worker geo               # geocode places without a pin, refresh walks and heatmap
-pnpm worker areas             # rebuild the neighbourhood list from localities
-pnpm worker diet              # label dishes veg / non-veg
-pnpm worker eval              # precision/recall against a labelled set
+pnpm install --frozen-lockfile
+docker run --rm -d --name ifr-pg -p 127.0.0.1:5432:5432 -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=ifr postgis/postgis:17-3.5
+export DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5432/ifr
+pnpm db:migrate && pnpm db:seed
+pnpm dev
 ```
 
-Deep backfill of a channel's history (past the feed's latest 15):
+Checks: `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test` (integration tests need `DATABASE_URL_TEST`) and `pnpm lint:docs`; browser tests run after a production build with `pnpm e2e:seed && pnpm e2e`. Environment variables, worker commands (`pnpm worker ingest`, `review`, `geo`, ...), the test database and deployment steps are in `CONTRIBUTING.md` and `.env.example`.
 
-```bash
-YTDLP_BIN=~/.local/bin/yt-dlp pnpm tsx worker/backfill.ts 200 [creator-slug...]
-```
+## Architecture & Tradeoffs
 
-Every command writes a row to `worker_runs`. A run still marked running after two hours is closed
-as failed, so a killed process never looks alive.
+- **Web:** Next.js App Router. `app/(public)` renders cached reads from `lib/public/queries.ts` over Postgres (`db/schema.ts`, PostGIS + `pg_trgm`); `proxy.ts` turns unknown city, dish, place and creator slugs into real 404s before rendering. `app/admin` sits behind Auth.js with an email allowlist, and `app/api` serves tiles, viewport search, rating, reports, submissions and revalidation.
+- **Ingest:** `worker/cli.ts` (`lib/worker/`, `lib/llm/`, `lib/jev/`) reads creator feeds, falling back to `yt-dlp` for older uploads, extracts place/dish/timestamp candidates, verifies them against the video's own title and description, and writes approved or rejected picks with a stored reason. Each run logs to `worker_runs` and revalidates the `public` cache tag.
+- **Ranking:** `distinct_creators × 10 + recency_bonus (0-5)`, with deterministic tie-breaks in `lib/public/rank.ts` and queries in `lib/public/queries.ts`. One row per `(video, place, dish, timestamp)` is enforced by a partial unique index, so re-ingest cannot inflate a count.
 
-## Testing
+**Decision:** code, not the model, decides what publishes. `decidePick` in `lib/auto-review.ts` applies fixed thresholds to the verifier's answers; a pick whose video text is unavailable stays `no-video-text` for `pnpm worker retry-unchecked` instead of being approved or discarded. See `docs/ARCHITECTURE.md` and `docs/adr/0006-auto-review-with-human-override.md`.
 
-```bash
-pnpm lint && pnpm typecheck
-pnpm test                     # unit + integration (needs DATABASE_URL_TEST)
-pnpm e2e:seed && pnpm e2e     # browser tests, including axe accessibility
-```
+**Tradeoff and limit:** the ingest worker is a single-machine CLI that needs access to the LLM endpoint, not a hosted queue (ADR 0002). There are no accounts, stored ratings or paid placement: Google ratings are fetched live and never stored, and a place without an OpenStreetMap match stays marked approximate. Data only exists where an approved creator video supports it, so cities without coverage are shown as "soon".
 
-## Deploying
-
-Deploys run on Vercel. Migrations are applied before the build:
-
-```bash
-DATABASE_URL=… pnpm db:migrate
-vercel deploy --prod
-```
-
-CI proves every pull request migrates an empty database, and `scripts/check-migrations.mjs` fails
-one that adds a blocking index, rewrites a column type, or adds a `NOT NULL` column without a
-default.
-
-## Content rules
-
-- Only approved picks are public.
-- Every pick credits the creator and links to the moment.
-- We store the video ID, creator, place, dish and timestamp. We do not copy or display titles,
-  descriptions, transcripts or thumbnails.
-- Notes on a pick are written in our own words.
-- Creator opt-out is honoured; no ratings, prices or opening hours are invented.
-
-## Contributing
-
-See [`CONTRIBUTING.md`](CONTRIBUTING.md). Please read [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md)
-and report security issues privately as described in [`SECURITY.md`](SECURITY.md).
-
-## More reading
-
-- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) - system diagrams, data model, failure modes
-- [`docs/adr/`](docs/adr/) - eight architecture decisions with their rejected alternatives
-- [`docs/slo.md`](docs/slo.md) - measured latency, ingest duration, migration safety
-- [`docs/perf/2026-11-10-load.md`](docs/perf/2026-11-10-load.md) - load test and its honest gaps
-- [`docs/case-study.md`](docs/case-study.md) - what was built, what broke, what is still open
-
-## License
-
-MIT. See [`LICENSE`](LICENSE).
+More: `docs/ARCHITECTURE.md` (data model, failure modes), `docs/adr/` (eight decisions with rejected options), `docs/case-study.md` (measured results and open gaps), `docs/slo.md`, `CONTRIBUTING.md`, `LICENSE` (MIT).

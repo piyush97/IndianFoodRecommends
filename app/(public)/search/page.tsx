@@ -91,7 +91,7 @@ async function Results({ searchParams }: Pick<Props, "searchParams">) {
     return (
       <>
         <TrackSearch query={query} total={nearby.cards.length} />
-        <h1 className="type-lid text-[2.2rem]">Results for “{query}”</h1>
+        <h1 className="type-lid text-[2rem]">Results for “{query}”</h1>
         {nearby.area ? (
           <p className="text-sm text-muted">
             Within 2 km of{" "}
@@ -200,7 +200,7 @@ async function Results({ searchParams }: Pick<Props, "searchParams">) {
   return (
     <>
       <TrackSearch query={query} total={total + res.creators.length} />
-      <h1 className="type-lid text-[2.2rem]">Results for “{query}”</h1>
+      <h1 className="type-lid text-[2rem]">Results for “{query}”</h1>
 
       {!diet && total === 0 && res.creators.length === 0 ? (
         <p className="border-y border-line py-6 text-muted" role="status">
@@ -275,7 +275,7 @@ async function Results({ searchParams }: Pick<Props, "searchParams">) {
           {dishes.length > 0 && !(diet && total === 0) && (
             <section className="flex flex-col gap-2">
               <div>
-                <h2 className="type-lid text-[1.75rem]">
+                <h2 className="type-lid text-[1.5rem]">
                   {dishName ?? (dishes.length === 1 ? dishes[0].name : "Matching dishes")}
                 </h2>
                 <p className="mt-1 text-sm text-muted">
@@ -303,14 +303,14 @@ async function Results({ searchParams }: Pick<Props, "searchParams">) {
 
           {placeCards.length > 0 && (
             <section className="flex flex-col gap-2">
-              <h2 className="type-lid text-[1.75rem]">Places</h2>
+              <h2 className="type-lid text-[1.5rem]">Places</h2>
               <PickList cards={placeCards} numbered={false} headingLevel={3} emptyText="" />
             </section>
           )}
 
           {res.creators.length > 0 && (
             <section className="flex flex-col gap-2">
-              <h2 className="type-lid border-b-2 border-ink pb-2 text-[1.75rem]">Creators</h2>
+              <h2 className="type-lid border-b border-ink pb-2 text-[1.5rem]">Creators</h2>
               <ul>
                 {res.creators.map((c) => (
                   <li key={c.slug}>
@@ -339,11 +339,11 @@ async function EmptyQuery() {
 
   return (
     <>
-      <h1 className="type-lid text-[2.2rem]">Search</h1>
+      <h1 className="type-lid text-[2rem]">Search</h1>
       <p className="text-muted">Type a dish, a place or a creator in the search box above.</p>
       {top.length > 0 && (
         <section className="flex flex-col gap-2">
-          <h2 className="type-lid border-b-2 border-ink pb-2 text-[1.75rem]">Most picked dishes</h2>
+          <h2 className="type-lid border-b border-ink pb-2 text-[1.5rem]">Most picked dishes</h2>
           <ul>
             {top.map((d) => (
               <li key={d.name}>

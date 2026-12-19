@@ -25,20 +25,20 @@ async function Creators() {
 
   return (
     <>
-      <h1 className="type-lid text-[2.6rem] sm:text-[3.2rem]">Creators</h1>
+      <h1 className="type-lid text-[2.25rem] sm:text-[3rem]">Creators</h1>
       {creators.length === 0 ? (
         <p className="text-muted">No creators yet.</p>
       ) : (
-        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="border-t border-ink">
           {creators.map((creator) => (
-            <li key={creator.slug}>
+            <li key={creator.slug} className="border-b border-line">
               <Link
                 href={`/creator/${creator.slug}`}
-                className="flex min-h-11 items-center gap-3 rounded-[var(--radius-step)] border border-line p-2 font-semibold no-underline hover:underline focus-visible:outline-2 focus-visible:outline-accent"
+                className="flex min-h-12 items-center gap-3 py-2 font-semibold no-underline hover:underline"
               >
                 <CreatorAvatar name={creator.name} avatarUrl={creator.avatarUrl} size={48} />
                 <span className="min-w-0 flex-1">{creator.name}</span>
-                <span className="text-sm font-normal text-muted tabular-nums">
+                <span className="shrink-0 text-sm font-normal text-muted tabular-nums">
                   {creator.picks} {creator.picks === 1 ? "pick" : "picks"}
                 </span>
               </Link>

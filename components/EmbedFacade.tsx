@@ -40,7 +40,7 @@ export function EmbedFacade({
       >
         <span
           aria-hidden="true"
-          className="enamel grid size-16 place-items-center bg-accent transition-transform duration-200 ease-out group-hover:scale-105"
+          className="enamel grid size-16 place-items-center bg-accent text-accent-ink transition-colors duration-150 group-hover:bg-paper"
         >
           <svg width="22" height="22" viewBox="0 0 14 14" fill="currentColor">
             <path d="M3.5 1.8v10.4a.6.6 0 0 0 .9.5l8.2-5.2a.6.6 0 0 0 0-1L4.4 1.3a.6.6 0 0 0-.9.5Z" />

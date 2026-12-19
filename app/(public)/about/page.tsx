@@ -14,10 +14,10 @@ export default function About() {
   const optOut = process.env.NEXT_PUBLIC_OPTOUT_EMAIL;
   return (
     <article className="flex max-w-prose flex-col gap-6">
-      <h1 className="type-lid text-[2.6rem] sm:text-[3.2rem]">About Indian Food Recommends</h1>
+      <h1 className="type-lid text-[2.25rem] sm:text-[3rem]">About Indian Food Recommends</h1>
 
       <section className="flex flex-col gap-2">
-        <h2 className="type-lid border-b-2 border-ink pb-2 text-[1.75rem]">What this site is</h2>
+        <h2 className="type-lid border-b border-ink pb-2 text-[1.5rem]">What this site is</h2>
         <p>
           One place to see which food spots in Delhi, Mumbai, Kolkata, Hyderabad, Bengaluru,
           Chennai, Lucknow and Jaipur food vloggers recommend, which dish they ordered, and the
@@ -26,7 +26,7 @@ export default function About() {
       </section>
 
       <section className="flex flex-col gap-2">
-        <h2 className="type-lid border-b-2 border-ink pb-2 text-[1.75rem]">How picks are chosen</h2>
+        <h2 className="type-lid border-b border-ink pb-2 text-[1.5rem]">How picks are chosen</h2>
         <ol className="list-decimal pl-6">
           <li>Each day we read the public upload feed of the creators we follow.</li>
           <li>
@@ -49,7 +49,7 @@ export default function About() {
       </section>
 
       <section className="flex flex-col gap-2">
-        <h2 className="type-lid border-b-2 border-ink pb-2 text-[1.75rem]">What we store</h2>
+        <h2 className="type-lid border-b border-ink pb-2 text-[1.5rem]">What we store</h2>
         <p>
           The video ID, the creator, the place, the dish and the timestamp. We do not copy video
           titles, descriptions or transcripts. Any note on a pick is written in our own words.
@@ -75,7 +75,7 @@ export default function About() {
       </section>
 
       <section className="flex flex-col gap-2">
-        <h2 className="type-lid border-b-2 border-ink pb-2 text-[1.75rem]">
+        <h2 className="type-lid border-b border-ink pb-2 text-[1.5rem]">
           Creators: removing your picks
         </h2>
         <p>
@@ -96,7 +96,7 @@ export default function About() {
       </section>
 
       <section className="flex flex-col gap-2">
-        <h2 className="type-lid border-b-2 border-ink pb-2 text-[1.75rem]">Something wrong?</h2>
+        <h2 className="type-lid border-b border-ink pb-2 text-[1.5rem]">Something wrong?</h2>
         <p>
           Every place page has a <strong>Report a problem</strong> form for closed, moved or wrong
           places. Start from the{" "}

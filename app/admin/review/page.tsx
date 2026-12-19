@@ -21,10 +21,10 @@ type Extracted = {
 };
 
 const field =
-  "min-h-11 w-full rounded-[var(--radius-step)] border border-line bg-paper px-3 text-base focus-visible:outline-2 focus-visible:outline-accent";
+  "min-h-11 w-full rounded-[var(--radius-step)] border border-line bg-paper px-3 text-base focus-visible:outline-2 focus-visible:outline-ink";
 const label = "flex flex-col gap-1 text-sm font-medium";
 const button =
-  "min-h-11 rounded-[var(--radius-step)] px-4 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+  "min-h-11 rounded-[var(--radius-step)] px-4 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
 
 type Search = Promise<Record<string, string | string[] | undefined>>;
 
@@ -127,7 +127,7 @@ async function ReviewCard({ searchParams }: { searchParams: Search }) {
             <dd>
               {x.city ?? "unknown"}
               {x.city && !guessed && (
-                <strong className="ml-2 text-accent">City not covered: reject unless wrong</strong>
+                <strong className="ml-2 text-danger">City not covered: reject unless wrong</strong>
               )}
             </dd>
             <dt className="text-muted">LLM dishes</dt>
@@ -228,7 +228,11 @@ async function ReviewCard({ searchParams }: { searchParams: Search }) {
               <textarea name="note" maxLength={140} rows={2} className={`${field} py-2`} />
             </label>
 
-            <button id="approve-button" type="submit" className={`${button} bg-accent text-paper`}>
+            <button
+              id="approve-button"
+              type="submit"
+              className={`${button} bg-ink text-paper hover:bg-ink-hover`}
+            >
               Approve
             </button>
           </form>
@@ -261,7 +265,7 @@ function ErrorBanner({ message }: { message: string }) {
   return (
     <p
       role="alert"
-      className="rounded-[var(--radius-step)] border border-accent bg-accent-soft p-3 text-sm"
+      className="rounded-[var(--radius-step)] border border-danger bg-danger-soft p-3 text-sm"
     >
       <strong>Error: </strong>
       {message}
@@ -368,7 +372,7 @@ async function ManualAdd() {
         Note, your own words (max 140)
         <textarea name="note" maxLength={140} rows={2} className={`${field} py-2`} />
       </label>
-      <button type="submit" className={`${button} bg-accent text-paper`}>
+      <button type="submit" className={`${button} bg-ink text-paper hover:bg-ink-hover`}>
         Add and publish
       </button>
     </form>

@@ -34,8 +34,9 @@ are three separate concerns.
   archive fallback when YouTube's RSS is unavailable.
 - Admin: review queue, stale places, search misses, and `/admin/ops` for worker
   runs.
-- Visual system: a "dabba lid code" world, where each place carries a painted
-  route code in its city's colour, and the map pin shares the list's rank.
+- Visual system: Ghost-derived tokens (Inter, white canvas, Ghost black, one lime
+  accent). Each place carries a flat lid tile in its city's route colour, and the
+  map pin shares the list's rank.
 
 ## What was measured
 

@@ -8,11 +8,11 @@ export const ogContentType = "image/png";
 
 // Tokens from app/globals.css; an image cannot read CSS variables. og.test.ts keeps them in sync.
 export const OG_COLORS = {
-  ink: "#1d1a16",
-  muted: "#5c554c",
-  paper: "#f2eee5",
-  line: "#cfc6b4",
-  accent: "#b8361d",
+  ink: "#15171a",
+  muted: "#475569",
+  paper: "#ffffff",
+  line: "#e5e7eb",
+  accent: "#d1ff19",
 };
 export const OG_ROUTE: Record<string, { bg: string; fg: string; code: string }> = {
   delhi: { bg: "#b8361d", fg: OG_COLORS.paper, code: "DL" },
@@ -25,29 +25,29 @@ export const OG_ROUTE: Record<string, { bg: string; fg: string; code: string }> 
   jaipur: { bg: "#a8336a", fg: OG_COLORS.paper, code: "JP" },
 };
 
-// Archivo, the site's typeface, as two static cuts (condensed 800 for the lid voice, regular
-// 500 for sentences). Bundled so the card never waits on a font download.
+// Inter, the site's typeface, as two static cuts (700 for headlines, 500 for sentences).
+// Bundled so the card never waits on a font download.
 
 export const lid = {
-  fontFamily: "Archivo Lid",
-  textTransform: "uppercase" as const,
-  lineHeight: 0.95,
+  fontFamily: "Inter Bold",
+  letterSpacing: "-0.025em",
+  lineHeight: 1.05,
 };
 
 export async function ogFonts() {
   // Literal paths so Vercel's file tracing ships the fonts with the function.
   const [lidFont, bodyFont] = await Promise.all([
-    readFile(join(process.cwd(), "lib/seo/fonts/Archivo-Lid.ttf")),
-    readFile(join(process.cwd(), "lib/seo/fonts/Archivo-Body.ttf")),
+    readFile(join(process.cwd(), "lib/seo/fonts/Inter-Bold.ttf")),
+    readFile(join(process.cwd(), "lib/seo/fonts/Inter-Body.ttf")),
   ]);
   return [
-    { name: "Archivo Lid", data: lidFont, weight: 800 as const, style: "normal" as const },
-    { name: "Archivo Body", data: bodyFont, weight: 500 as const, style: "normal" as const },
+    { name: "Inter Bold", data: lidFont, weight: 700 as const, style: "normal" as const },
+    { name: "Inter Body", data: bodyFont, weight: 500 as const, style: "normal" as const },
   ];
 }
 
 /**
- * Shared 1200x630 share card in the site's look: cotton ground, condensed ink title, painted
+ * Shared 1200x630 share card in the site's look: white ground, bold ink title, flat
  * city tile. `lid` adds the signature tile (city code, creators who agree); without it the
  * card shows every city as a tile. Text only: no food or place photos exist to show.
  */
@@ -84,11 +84,11 @@ export async function ogCard({
           fontSize: 44,
           gap: 14,
           paddingBottom: 18,
-          borderBottom: `4px solid ${OG_COLORS.ink}`,
+          borderBottom: `2px solid ${OG_COLORS.ink}`,
         }}
       >
         <span>Indian Food</span>
-        <span style={{ color: OG_COLORS.accent }}>Recommends</span>
+        <span style={{ color: OG_COLORS.muted }}>Recommends</span>
       </div>
 
       <div
@@ -106,7 +106,7 @@ export async function ogCard({
             <div
               style={{
                 display: "flex",
-                fontFamily: "Archivo Body",
+                fontFamily: "Inter Body",
                 fontSize: 36,
                 lineHeight: 1.25,
                 color: OG_COLORS.muted,
@@ -126,10 +126,9 @@ export async function ogCard({
               justifyContent: "center",
               width: 260,
               height: 300,
-              borderRadius: 8,
+              borderRadius: 12,
               background: route.bg,
               color: route.fg,
-              boxShadow: "inset 0 0 0 3px rgba(0,0,0,0.18)",
             }}
           >
             <span style={{ display: "flex", fontSize: 56 }}>{route.code}</span>
@@ -138,7 +137,7 @@ export async function ogCard({
               style={{
                 display: "flex",
                 textTransform: "none",
-                fontFamily: "Archivo Body",
+                fontFamily: "Inter Body",
                 fontSize: 34,
               }}
             >
