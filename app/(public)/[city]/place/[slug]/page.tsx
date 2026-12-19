@@ -120,7 +120,7 @@ async function Place({ params }: { params: Params }) {
         </div>
         <div
           className={
-            place.status !== "open" || place.flagged ? "border-l-4 border-ink py-1 pl-3" : undefined
+            place.status !== "open" || place.flagged ? "border-y-2 border-ink py-2" : undefined
           }
         >
           <TrustNotes trust={place} />

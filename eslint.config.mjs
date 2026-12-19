@@ -12,6 +12,10 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Gitignored local agent tooling is not project source.
+    ".agents/**",
+    ".claude/**",
+    ".hermes/**",
   ]),
 ]);
 

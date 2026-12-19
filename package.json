@@ -28,6 +28,7 @@
     "worker": "tsx worker/cli.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "lint:docs": "vale README.md docs",
     "e2e": "playwright test",
     "e2e:seed": "tsx e2e/seed.ts",
     "eval:area": "vitest run eval/area-eval.test.ts",

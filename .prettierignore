@@ -9,3 +9,4 @@ db/migrations
 .claude
 .hermes
 .serena
+.impeccable/hook.cache.json
