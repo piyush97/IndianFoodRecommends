@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { CityPicker, CurrentCityPicker } from "../../components/CityPicker";
 import { ListLink } from "../../components/ListLink";
+import { ThemeToggle } from "../../components/ThemeToggle";
 import { cachedCities } from "./data";
 
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
@@ -26,6 +27,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
               <SearchIcon />
               <span className="sr-only">Search</span>
             </Link>
+            <ThemeToggle />
             <ListLink />
           </div>
         </div>

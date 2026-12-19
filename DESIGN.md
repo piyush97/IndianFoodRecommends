@@ -8,22 +8,29 @@ license: "getdesign.md License — https://getdesign.md/license"
 
 # Design System: Indian Food Recommends
 
-**Direction:** Ghost's type and palette applied to a phone-first ranked list: bold tight Inter headlines, white canvas, Ghost black controls, slate secondary text, one lime accent. Left-aligned and flat; not a marketing page.
+**Direction:** Ghost's type and palette applied to a phone-first ranked list: bold tight Inter headlines, white canvas, Ghost black controls, slate secondary text, one lime accent. Left-aligned and flat; not a marketing page. A dark scheme mirrors it for night use.
 
 ## Palette (`app/globals.css`)
 
-| Role                    | Token                                    | Value                                                                                                                                                             |
-| ----------------------- | ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Canvas / field          | `--color-paper` / `--color-field`        | `#ffffff`                                                                                                                                                         |
-| Hover / quiet fill      | `--color-cloth`                          | `#f3f4f6`                                                                                                                                                         |
-| Ink / hover             | `--color-ink` / `--color-ink-hover`      | `#15171a` (18.0:1) / `#2c2f35`                                                                                                                                    |
-| Secondary text          | `--color-muted`                          | `#475569` (7.6:1)                                                                                                                                                 |
-| Hairline / control line | `--color-line` / `--color-line-strong`   | `#e5e7eb` / `#d1d5db`                                                                                                                                             |
-| Accent                  | `--color-accent` on `--color-accent-ink` | lime `#d1ff19`, ink text only (15.4:1); never text on white                                                                                                       |
-| Admin warning           | `--color-danger` / `--color-danger-soft` | `#d73228` / `#fef2f2`                                                                                                                                             |
-| City routes             | `--color-route-*`                        | Delhi `#b8361d`, Mumbai `#2a6b45`, Kolkata `#e2a823` (ink text), Hyderabad `#2e4a86`, Bengaluru `#6b3a7d`, Chennai `#1f6f78`, Lucknow `#7a4a1d`, Jaipur `#a8336a` |
+| Role                    | Token                                    | Value                                                                                                                                                               |
+| ----------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Canvas / field          | `--color-paper` / `--color-field`        | light `#ffffff` / `#ffffff`; dark `#15171a` / `#1b1e22`                                                                                                             |
+| Hover / quiet fill      | `--color-cloth`                          | light `#f3f4f6`; dark `#22262b`                                                                                                                                     |
+| Ink / hover             | `--color-ink` / `--color-ink-hover`      | light `#15171a` (18.0:1) / `#2c2f35`; dark `#f3f4f6` (16.3:1) / `#d1d5db`                                                                                           |
+| Secondary text          | `--color-muted`                          | light `#475569` (7.6:1); dark `#94a3b8` (7.0:1)                                                                                                                     |
+| Hairline / control line | `--color-line` / `--color-line-strong`   | light `#e5e7eb` / `#d1d5db`; dark `#2c3036` / `#3f444c`                                                                                                             |
+| Fixed white / black     | `--color-snow` / `--color-night`         | `#ffffff` / `#15171a` in both schemes: text on route tiles, the video facade                                                                                        |
+| Accent                  | `--color-accent` on `--color-accent-ink` | lime `#d1ff19`, ink text only (15.4:1); never text on white                                                                                                         |
+| Admin warning           | `--color-danger` / `--color-danger-soft` | light `#d73228` / `#fef2f2`; dark `#f87171` / `#2b1615`                                                                                                             |
+| City routes             | `--color-route-*`                        | Delhi `#b8361d`, Mumbai `#2a6b45`, Kolkata `#e2a823` (night text), Hyderabad `#2e4a86`, Bengaluru `#6b3a7d`, Chennai `#1f6f78`, Lucknow `#7a4a1d`, Jaipur `#a8336a` |
 
 One city, one colour: a route colour appears only on that city's tab, lid tiles and map pins. Lime marks at most one element per screen (video play tile, creator badge count, text selection).
+
+## Light and dark
+
+- Scheme-dependent tokens are `light-dark()` pairs in `app/globals.css`; route colours, lime, snow and night do not change. Text on a route tile uses snow or night, never paper or ink, so it does not flip.
+- The page follows the system scheme. The header toggle pins the opposite one; toggling back removes the stored choice (`lib/color-scheme.ts`). The choice lives in `<meta name="color-scheme">`, which CSS maps to `color-scheme`; use the `dark:` variant for non-colour changes, never a JS class.
+- The map uses OpenFreeMap `liberty` in light and `dark` in dark. Map controls stay white in both.
 
 ## Typography
 
@@ -42,7 +49,7 @@ One city, one colour: a route colour appears only on that city's tab, lid tiles 
 
 ## Components
 
-- **Buttons:** `.btn-ink` Ghost black with white 14px semibold text (primary). `.btn-line` white with a 1px control line (secondary). `.btn-accent` lime with ink text, at most one per screen.
+- **Buttons:** `.btn-ink` filled with ink, paper text, 14px semibold (primary; inverts in dark). `.btn-line` white with a 1px control line (secondary). `.btn-accent` lime with ink text, at most one per screen.
 - **Fields:** white, 1px control line, 6px radius; focus is a 2px ink outline.
 - **Segments (List/Map, diet, search filters):** one bordered group; active is ink-filled, inactive is muted text with a grey hover.
 - **Lid tile:** flat route colour, bold count, mono city code and "creator(s)" label, optional mono timestamp. `aria-hidden`; the same facts appear in words beside it.
@@ -50,4 +57,4 @@ One city, one colour: a route colour appears only on that city's tab, lid tiles 
 
 ## Anti-slop bans (kept over Ghost)
 
-Ghost's marketing patterns are excluded here. No centered 96px hero, colour bands, product-frame bleeds, gradients (forecast panel, pricing fade), shadow ladder, pill chips, rounded plan cards, Georgia pull quotes or per-page pink/amber accents. Also no `backdrop-filter`, glowing borders, gradient text, decorative emojis, thick side-border rails, dark theme, or buzzword copy. State what a control does.
+Ghost's marketing patterns are excluded here. No centered 96px hero, colour bands, product-frame bleeds, gradients (forecast panel, pricing fade), shadow ladder, pill chips, rounded plan cards, Georgia pull quotes or per-page pink/amber accents. Also no `backdrop-filter`, glowing borders, gradient text, decorative emojis, thick side-border rails, or buzzword copy. State what a control does.
