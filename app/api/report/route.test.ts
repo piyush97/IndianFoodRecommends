@@ -2,7 +2,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const checkBotId = vi.fn();
 const createReport = vi.fn();
+const revalidateTag = vi.fn();
 vi.mock("botid/server", () => ({ checkBotId }));
+vi.mock("next/cache", () => ({ revalidateTag }));
 vi.mock("../../../db", () => ({ db: {} }));
 vi.mock("../../../lib/report", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../../../lib/report")>();
@@ -25,6 +27,7 @@ describe("POST /api/report", () => {
     process.env.VERCEL = "1";
     checkBotId.mockReset();
     createReport.mockReset();
+    revalidateTag.mockReset();
   });
   afterEach(() => {
     delete process.env.REPORT_SALT;
@@ -57,5 +60,15 @@ describe("POST /api/report", () => {
     const ipHash = createReport.mock.calls[0][2] as string;
     expect(ipHash).toMatch(/^[0-9a-f]{64}$/);
     expect(ipHash).not.toContain("203.0.113.9");
+  });
+
+  it("refreshes cached lists only when the report flags the place", async () => {
+    checkBotId.mockResolvedValue({ isBot: false });
+    createReport.mockResolvedValue({ ok: true, flagged: false });
+    expect((await POST(req({ placeId: 1, kind: "closed" }))).status).toBe(201);
+    expect(revalidateTag).not.toHaveBeenCalled();
+    createReport.mockResolvedValue({ ok: true, flagged: true });
+    expect((await POST(req({ placeId: 1, kind: "closed" }))).status).toBe(201);
+    expect(revalidateTag).toHaveBeenCalledWith("public", "max");
   });
 });

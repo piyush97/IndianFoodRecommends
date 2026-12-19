@@ -7,7 +7,7 @@ import { sitemapPaths } from "../lib/seo/sitemap";
 
 async function cachedPaths() {
   "use cache: remote";
-  cacheLife("hours");
+  cacheLife("days");
   cacheTag("public");
   return sitemapPaths(db);
 }

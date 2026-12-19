@@ -2,6 +2,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { db } from "../../db";
 import type { DietFilter } from "../../lib/diet";
 import { inRequestOrder, listCacheKey } from "../../lib/list-params";
+import { forBrowser } from "../../lib/public/for-browser";
 import { getArea, getSpatialPicks, listAreas, getWalks } from "../../lib/public/spatial";
 import {
   getAgree,
@@ -20,6 +21,10 @@ import {
 // Cached reads for public pages. Every entry carries the `public` tag so the
 // worker can refresh everything after a run with one revalidateTag call.
 //
+// Lifetimes are "days": the data only changes when the worker runs (daily, then it revalidates
+// `public`), an admin acts (revalidates `public`) or a report flags a place (the report route
+// revalidates). With "hours" every entry was re-read from Neon up to 24 times a day for nothing.
+//
 // The big per-city reads use `"use cache: remote"`: `"use cache"` keeps entries in each serverless
 // instance's memory, so every cold instance re-read them from Neon (hundreds of KB each, billed
 // as network transfer). A remote entry is shared by all instances. The small per-page reads
@@ -27,83 +32,86 @@ import {
 
 export async function cachedCities() {
   "use cache";
-  cacheLife("hours");
+  cacheLife("days");
   cacheTag("public");
   return listActiveCities(db);
 }
 
 export async function cachedHome(city: string) {
   "use cache: remote";
-  cacheLife("hours");
+  cacheLife("days");
   cacheTag("public", `city:${city}`);
   return getHome(db, city);
 }
 
 export async function cachedCity(city: string, diet?: DietFilter) {
   "use cache: remote";
-  cacheLife("hours");
+  cacheLife("days");
   cacheTag("public", `city:${city}`);
-  return getCity(db, city, undefined, diet);
+  // Trimmed before caching: the page only ever sends `forBrowser` cards, and a remote entry is
+  // billed per 8 KB read and written.
+  const data = await getCity(db, city, undefined, diet);
+  return data && { ...data, places: forBrowser(data.places) };
 }
 
 export async function cachedAgree(city: string) {
   "use cache: remote";
-  cacheLife("hours");
+  cacheLife("days");
   cacheTag("public", `city:${city}`);
   return getAgree(db, city);
 }
 
 export async function cachedDish(city: string, dish: string) {
   "use cache";
-  cacheLife("hours");
+  cacheLife("days");
   cacheTag("public", `city:${city}`, `dish:${dish}`);
   return getDishInCity(db, city, dish);
 }
 
 export async function cachedPlace(city: string, slug: string) {
   "use cache";
-  cacheLife("hours");
+  cacheLife("days");
   cacheTag("public", `city:${city}`, `place:${slug}`);
   return getPlace(db, city, slug);
 }
 
 export async function cachedPlaceRedirect(city: string, slug: string) {
   "use cache";
-  cacheLife("hours");
+  cacheLife("days");
   cacheTag("public", `city:${city}`, `place:${slug}`);
   return placeRedirect(db, city, slug);
 }
 
 export async function cachedCreator(slug: string, dish?: string) {
   "use cache";
-  cacheLife("hours");
+  cacheLife("days");
   cacheTag("public", `creator:${slug}`);
   return getCreator(db, slug, dish);
 }
 export async function cachedCreators() {
   "use cache";
-  cacheLife("hours");
+  cacheLife("days");
   cacheTag("public");
   return listCreators(db);
 }
 
 export async function cachedAreas(city: string) {
   "use cache: remote";
-  cacheLife("hours");
+  cacheLife("days");
   cacheTag("public", `city:${city}`);
   return listAreas(db, city);
 }
 
 export async function cachedWalks(city: string, slug?: string) {
   "use cache";
-  cacheLife("minutes");
+  cacheLife("days");
   cacheTag("public", `city:${city}`);
   return getWalks(db, city, slug);
 }
 
 export async function cachedArea(city: string, slug: string) {
   "use cache";
-  cacheLife("hours");
+  cacheLife("days");
   cacheTag("public", `city:${city}`);
   const area = await getArea(db, city, slug);
   return area ? { area, places: await getSpatialPicks(db, city, { area: slug }) } : null;
@@ -125,7 +133,7 @@ export async function cachedList(slugs: string[]) {
 
 export async function cachedAllCards() {
   "use cache: remote";
-  cacheLife("hours");
+  cacheLife("days");
   cacheTag("public");
-  return getAllCards(db);
+  return forBrowser(await getAllCards(db));
 }

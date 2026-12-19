@@ -1,3 +1,4 @@
+import { PUBLIC_DATA_CACHE } from "../../../lib/public/cache-control";
 import { db } from "../../../db";
 import { cityBySlug } from "../../../lib/cities";
 import { getSpatialPicks, parseBounds, readMapFilter } from "../../../lib/public/spatial";
@@ -17,7 +18,7 @@ export async function GET(request: Request) {
     });
     return Response.json(
       { cards, limit: 300 },
-      { headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=60" } },
+      { headers: { "Cache-Control": PUBLIC_DATA_CACHE } },
     );
   } catch (error) {
     console.error("viewport search", error);

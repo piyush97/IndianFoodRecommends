@@ -1,3 +1,4 @@
+import { PUBLIC_DATA_CACHE } from "../../../../../../lib/public/cache-control";
 import { db } from "../../../../../../db";
 import { cityBySlug } from "../../../../../../lib/cities";
 import {
@@ -20,7 +21,7 @@ export async function GET(
     return new Response(new Uint8Array(await pickTile(db, city, coordinates, filter)), {
       headers: {
         "Content-Type": "application/vnd.mapbox-vector-tile",
-        "Cache-Control": "public, s-maxage=60, stale-while-revalidate=60",
+        "Cache-Control": PUBLIC_DATA_CACHE,
       },
     });
   } catch (error) {

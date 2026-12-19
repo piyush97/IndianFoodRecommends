@@ -1,4 +1,5 @@
 import { checkBotId } from "botid/server";
+import { revalidateTag } from "next/cache";
 import { db } from "../../../db";
 import { isReadOnlyError, READ_ONLY } from "../../../db/guard";
 import { clientIp } from "../../../lib/rate-limit";
@@ -30,7 +31,11 @@ export async function POST(request: Request): Promise<Response> {
     if (isReadOnlyError(error)) return Response.json({ error: READ_ONLY }, { status: 503 });
     throw error;
   }
-  if (result.ok) return Response.json({ ok: true }, { status: 201 });
+  if (result.ok) {
+    // Lists are cached for a day, so the report that flags a place refreshes them now.
+    if (result.flagged) revalidateTag("public", "max");
+    return Response.json({ ok: true }, { status: 201 });
+  }
 
   const messages = {
     400: "Check the report fields.",
