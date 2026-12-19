@@ -40,14 +40,14 @@ async function Kit({ params, searchParams }: PageProps<"/creator/[slug]/kit">) {
 
   return (
     <section className="flex max-w-prose flex-col gap-6">
-      <h1 className="type-lid text-[2.6rem] sm:text-[3.2rem]">Share kit for {data.creator.name}</h1>
+      <h1 className="type-lid text-[2.25rem] sm:text-[3rem]">Share kit for {data.creator.name}</h1>
       <p>
         Your {data.total} {data.total === 1 ? "pick is" : "picks are"} listed with a link back to
         each video. Use these to point your audience to the list.
       </p>
 
       <div className="flex flex-col gap-2">
-        <h2 className="type-lid border-b-2 border-ink pb-2 text-[1.75rem]">Link to your page</h2>
+        <h2 className="type-lid border-b border-ink pb-2 text-[1.5rem]">Link to your page</h2>
         <label className="flex flex-col gap-1 text-sm font-medium">
           Page URL
           <input readOnly value={page} className="field font-normal" />
@@ -55,7 +55,7 @@ async function Kit({ params, searchParams }: PageProps<"/creator/[slug]/kit">) {
       </div>
 
       <div className="flex flex-col gap-2">
-        <h2 className="type-lid border-b-2 border-ink pb-2 text-[1.75rem]">Link for your bio</h2>
+        <h2 className="type-lid border-b border-ink pb-2 text-[1.5rem]">Link for your bio</h2>
         <p className="text-sm text-muted">
           Visits through this link show up as coming from creators, so you can see what it brings.
         </p>
@@ -64,7 +64,7 @@ async function Kit({ params, searchParams }: PageProps<"/creator/[slug]/kit">) {
 
       {data.picks.length > 0 && (
         <div className="flex flex-col gap-2">
-          <h2 className="type-lid border-b-2 border-ink pb-2 text-[1.75rem]">
+          <h2 className="type-lid border-b border-ink pb-2 text-[1.5rem]">
             Text for a video description
           </h2>
           <p className="text-sm text-muted">
@@ -83,7 +83,7 @@ async function Kit({ params, searchParams }: PageProps<"/creator/[slug]/kit">) {
 
       {data.picks.length > 0 && (
         <div className="flex flex-col gap-2">
-          <h2 className="type-lid border-b-2 border-ink pb-2 text-[1.75rem]">Story image</h2>
+          <h2 className="type-lid border-b border-ink pb-2 text-[1.5rem]">Story image</h2>
           <p className="text-sm text-muted">Your top picks as a 1080x1920 image for a story.</p>
           <a
             href={`/creator/${slug}/story`}
@@ -96,9 +96,7 @@ async function Kit({ params, searchParams }: PageProps<"/creator/[slug]/kit">) {
       )}
 
       <div className="flex flex-col gap-2">
-        <h2 className="type-lid border-b-2 border-ink pb-2 text-[1.75rem]">
-          Badge for your website
-        </h2>
+        <h2 className="type-lid border-b border-ink pb-2 text-[1.5rem]">Badge for your website</h2>
         <nav aria-label="Badge colour" className="flex flex-wrap gap-2">
           {(["dark", "light"] as const).map((t) => (
             <Link

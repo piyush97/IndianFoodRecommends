@@ -111,12 +111,12 @@ export default function PlaceMap({
           canvas.width = 88;
           canvas.height = 88;
           const ctx = canvas.getContext("2d")!;
-          ctx.fillStyle = approx ? "#f2eee5" : route.bg;
+          ctx.fillStyle = approx ? "#ffffff" : route.bg;
           ctx.strokeStyle = route.bg;
           ctx.lineWidth = 4;
           if (approx) ctx.setLineDash([8, 5]);
           ctx.beginPath();
-          ctx.roundRect(2, 2, 84, 84, 8);
+          ctx.roundRect(2, 2, 84, 84, 12);
           ctx.fill();
           ctx.stroke();
           if (!map.hasImage(`pick-${approx}`))
@@ -146,7 +146,7 @@ export default function PlaceMap({
             "icon-allow-overlap": false,
             "text-allow-overlap": false,
           },
-          paint: { "text-color": ["case", ["get", "approx"], "#1d1a16", route.fg] },
+          paint: { "text-color": ["case", ["get", "approx"], "#15171a", route.fg] },
         });
       };
       if (map.isStyleLoaded()) render();
@@ -191,7 +191,7 @@ export default function PlaceMap({
       const pin = document.createElement("button");
       pin.type = "button";
       pin.textContent = p.rank ? String(p.rank) : "";
-      pin.className = "enamel type-lid grid size-11 place-items-center text-base";
+      pin.className = "enamel type-lid grid size-11 place-items-center text-base tabular-nums";
       pin.style.background = p.approx ? "var(--color-paper)" : route.bg;
       pin.style.color = p.approx ? "var(--color-ink)" : route.fg;
       // Starts with the visible number, so voice control ("click 3") and the label agree.

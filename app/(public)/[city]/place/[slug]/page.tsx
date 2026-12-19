@@ -120,7 +120,7 @@ async function Place({ params }: { params: Params }) {
         </div>
         <div
           className={
-            place.status !== "open" || place.flagged ? "border-y-2 border-ink py-2" : undefined
+            place.status !== "open" || place.flagged ? "border-y border-ink py-2" : undefined
           }
         >
           <TrustNotes trust={place} />
@@ -179,9 +179,7 @@ async function Place({ params }: { params: Params }) {
       </section>
 
       <section className="flex flex-col gap-3">
-        <h2 className="type-lid border-b-2 border-ink pb-2 text-[1.75rem]">
-          What creators ordered
-        </h2>
+        <h2 className="type-lid border-b border-ink pb-2 text-[1.5rem]">What creators ordered</h2>
         <ul>
           {data.dishes.map((d) => (
             <li key={d.slug} className="border-b border-line">
@@ -200,7 +198,7 @@ async function Place({ params }: { params: Params }) {
       </section>
 
       <section className="flex flex-col gap-4">
-        <h2 className="type-lid border-b-2 border-ink pb-2 text-[1.75rem]">Proof</h2>
+        <h2 className="type-lid border-b border-ink pb-2 text-[1.5rem]">Proof</h2>
         <ul className="flex flex-col gap-6">
           {data.proofs.map((p) => (
             <li key={`${p.platform}-${p.externalId}-${p.dish}`} className="flex flex-col gap-2">
@@ -233,7 +231,7 @@ async function Place({ params }: { params: Params }) {
 
       {place.lat !== null && place.lng !== null && (
         <section className="flex flex-col gap-3">
-          <h2 className="type-lid border-b-2 border-ink pb-2 text-[1.75rem]">Map</h2>
+          <h2 className="type-lid border-b border-ink pb-2 text-[1.5rem]">Map</h2>
           <MapOnDemand
             citySlug={data.city.slug}
             points={[
@@ -251,7 +249,7 @@ async function Place({ params }: { params: Params }) {
 
       {data.nearby.length > 0 && (
         <section className="flex flex-col gap-3">
-          <h2 className="type-lid border-b-2 border-ink pb-2 text-[1.75rem]">Nearby picks</h2>
+          <h2 className="type-lid border-b border-ink pb-2 text-[1.5rem]">Nearby picks</h2>
           <ul>
             {data.nearby.map((n) => (
               <li key={n.placeSlug} className="border-b border-line">

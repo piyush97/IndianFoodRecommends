@@ -35,7 +35,7 @@ export function PageHead({
           {back.label}
         </Link>
       )}
-      <h1 className="type-lid text-[2.6rem] sm:text-[3.2rem]">{title}</h1>
+      <h1 className="type-lid text-[2.25rem] [overflow-wrap:anywhere] sm:text-[3rem]">{title}</h1>
       {sub && <p className="text-base text-muted">{sub}</p>}
       {children}
     </div>

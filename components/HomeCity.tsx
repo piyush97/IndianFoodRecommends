@@ -38,7 +38,7 @@ export function HomeCity({ cities }: { cities: HomeCityData[] }) {
   if (!home) return null;
   return (
     <section className="flex flex-col gap-3" aria-labelledby="home-city">
-      <h2 id="home-city" className="type-lid border-b-2 border-ink pb-2 text-[2rem]">
+      <h2 id="home-city" className="type-lid border-b border-ink pb-2 text-[1.5rem]">
         What are you craving?
       </h2>
       <div
@@ -58,7 +58,7 @@ export function HomeCity({ cities }: { cities: HomeCityData[] }) {
                 setPicked(city.slug);
                 localStorage.setItem(LAST_CITY, city.slug);
               }}
-              className={`type-lid inline-flex min-h-11 shrink-0 items-center px-3 text-base ${on ? "enamel" : "rounded-[var(--radius-step)] text-ink shadow-[inset_0_0_0_1.5px_var(--color-line)] hover:bg-cloth"}`}
+              className={`type-lid inline-flex min-h-11 shrink-0 items-center px-3 text-base ${on ? "enamel" : "rounded-[var(--radius-step)] border border-line-strong text-ink hover:border-ink"}`}
               style={on ? { background: route?.bg, color: route?.fg } : undefined}
             >
               {city.name}

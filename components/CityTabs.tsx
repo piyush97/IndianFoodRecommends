@@ -41,10 +41,10 @@ export function CityTabs({
             return (
               <li key={city.slug}>
                 <span
-                  className={`type-lid inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-step)] px-3 text-base text-muted shadow-[inset_0_0_0_1.5px_var(--color-line)] ${layout === "grid" ? "w-full" : ""}`}
+                  className={`type-lid inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-step)] px-3 text-base border border-line text-muted ${layout === "grid" ? "w-full" : ""}`}
                 >
                   {city.name}
-                  <span className="text-xs font-semibold tracking-normal normal-case">soon</span>
+                  <span className="font-mono text-xs font-medium tracking-normal">soon</span>
                 </span>
               </li>
             );

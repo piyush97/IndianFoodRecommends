@@ -1,17 +1,23 @@
 @import "tailwindcss";
 
-/* Dabba Lid Codes. Unbleached cotton ground, soot ink, three enamel route colours
-   bound to cities. Light only: the use scene is a phone in daylight.
-   Contrast on --color-paper (#f2eee5): ink 16.2:1, muted 6.0:1, accent (vermilion)
-   5.3:1; paper on accent 5.3:1, paper on leaf 5.6:1, ink on turmeric 9.7:1. */
+/* Ghost-derived tokens: white canvas, Ghost black ink, slate secondary text, one lime accent.
+   Route colours stay bound to cities (lid tiles, city tabs, map pins only).
+   Contrast on --color-paper (#ffffff): ink 18.0:1, muted 7.6:1, line is decorative only.
+   Accent lime takes ink text (15.4:1); white on any route colour is at least 5.8:1, ink on
+   Kolkata turmeric 8.4:1. Light only: the use scene is a phone in daylight. */
 @theme {
-  --color-ink: #1d1a16;
-  --color-muted: #5c554c;
-  --color-paper: #f2eee5;
-  --color-cloth: #e8e2d4;
-  --color-line: #cfc6b4;
-  --color-accent: #b8361d;
-  --color-accent-soft: #f4dccf;
+  --color-ink: #15171a;
+  --color-ink-hover: #2c2f35;
+  --color-muted: #475569;
+  --color-paper: #ffffff;
+  --color-field: #ffffff;
+  --color-cloth: #f3f4f6;
+  --color-line: #e5e7eb;
+  --color-line-strong: #d1d5db;
+  --color-accent: #d1ff19;
+  --color-accent-ink: #15171a;
+  --color-danger: #d73228;
+  --color-danger-soft: #fef2f2;
 
   /* Route colours: one per city, used on lid codes, city tabs and map pins. */
   --color-route-delhi: #b8361d;
@@ -23,17 +29,18 @@
   --color-route-lucknow: #7a4a1d;
   --color-route-jaipur: #a8336a;
 
-  --radius-step: 4px;
+  --radius-step: 6px;
 
-  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, Menlo, monospace;
 
   --text-xs: 0.8125rem;
-  --text-sm: 0.9375rem;
-  --text-base: 1.0625rem;
-  --text-lg: 1.25rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
   --text-xl: 1.5rem;
-  --text-2xl: 1.875rem;
-  --text-3xl: 2.5rem;
+  --text-2xl: 2.25rem;
+  --text-3xl: 3rem;
 }
 
 @layer base {
@@ -49,15 +56,18 @@
     font-size: var(--text-base);
     line-height: 1.5;
     text-wrap: pretty;
+    font-feature-settings:
+      "cv10" 1,
+      "cv11" 1,
+      "ss01" 1,
+      "ss03" 1;
     font-variant-numeric: tabular-nums;
-    /* Archivo's variable width axis: hinted advances round to whole pixels and open holes in words. */
-    text-rendering: geometricPrecision;
   }
 
   /* MapLibre attribution in the site's voice, small enough to keep pins clear. */
   .maplibregl-ctrl-attrib {
     font: 500 11px/1.4 var(--font-sans);
-    background: rgb(242 238 229 / 0.9) !important;
+    background: rgb(255 255 255 / 0.9) !important;
   }
 
   .maplibregl-ctrl button,
@@ -73,29 +83,20 @@
   }
 
   ::selection {
-    background: var(--color-route-kolkata);
-    color: var(--color-ink);
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
   }
 
   :focus-visible {
-    outline: 3px solid var(--color-ink);
+    outline: 2px solid var(--color-ink);
     outline-offset: 2px;
   }
 
   input,
   textarea {
-    caret-color: var(--color-accent);
+    caret-color: var(--color-ink);
   }
 
-  /* The UA stylesheet resets text-rendering on form controls. */
-  button,
-  input,
-  select,
-  textarea {
-    text-rendering: inherit;
-  }
-
-  /* Muted ink, not browser grey: 6.0:1 on the field ground. */
   ::placeholder {
     color: var(--color-muted);
     opacity: 1;
@@ -103,28 +104,33 @@
 
   a {
     color: inherit;
-    text-decoration-thickness: 1.5px;
-    text-underline-offset: 0.22em;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
   }
 }
 
 @layer components {
-  /* Condensed caps for headings and codes: the lid-painting voice. */
+  /* Ghost headline voice: bold Inter, tight leading, negative tracking only on large sizes. */
   .type-lid {
-    font-stretch: 62%;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0;
-    word-spacing: 0.05em;
-    line-height: 0.95;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.05;
     font-kerning: normal;
   }
 
-  /* The enamel tile: flat colour, crisp 4px corners, one inset hairline like a
-     painted border. No drop shadow; enamel is flat. */
+  /* Small uppercase kicker above a headline. */
+  .type-kicker {
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+
+  /* City tile: flat route colour, 6px corners, no edge or shadow. */
   .enamel {
     border-radius: var(--radius-step);
-    box-shadow: inset 0 0 0 1.5px rgb(0 0 0 / 0.18);
   }
 
   .btn {
@@ -133,27 +139,33 @@
     align-items: center;
     gap: 0.5rem;
     border-radius: var(--radius-step);
-    padding-inline: 0.875rem;
+    padding-inline: 1rem;
     font-size: var(--text-sm);
-    font-weight: 700;
+    font-weight: 600;
     text-decoration: none;
     transition:
-      background-color 160ms cubic-bezier(0.16, 1, 0.3, 1),
-      color 160ms cubic-bezier(0.16, 1, 0.3, 1);
+      background-color 150ms cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 150ms cubic-bezier(0.16, 1, 0.3, 1),
+      color 150ms cubic-bezier(0.16, 1, 0.3, 1);
   }
   .btn-ink {
     background: var(--color-ink);
     color: var(--color-paper);
   }
   .btn-ink:hover {
-    background: #3a342c;
+    background: var(--color-ink-hover);
   }
   .btn-line {
-    box-shadow: inset 0 0 0 1.5px var(--color-ink);
+    border: 1px solid var(--color-line-strong);
+    background: var(--color-paper);
     color: var(--color-ink);
   }
   .btn-line:hover {
-    background: var(--color-cloth);
+    border-color: var(--color-ink);
+  }
+  .btn-accent {
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
   }
   .btn:disabled {
     opacity: 0.55;
@@ -163,13 +175,14 @@
   .field {
     min-height: 2.75rem;
     width: 100%;
+    border: 1px solid var(--color-line-strong);
     border-radius: var(--radius-step);
-    background: #fbf9f4;
+    background: var(--color-field);
     padding-inline: 0.75rem;
-    box-shadow: inset 0 0 0 1.5px var(--color-line);
   }
   .field:focus-visible {
-    outline: none;
-    box-shadow: inset 0 0 0 2.5px var(--color-ink);
+    outline: 2px solid var(--color-ink);
+    outline-offset: 0;
+    border-color: var(--color-ink);
   }
 }

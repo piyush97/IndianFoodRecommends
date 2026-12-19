@@ -7,7 +7,7 @@ test("creator kit shows a working badge and snippet", async ({ page, request }) 
   expect(badge.headers()["cache-control"]).toContain("stale-while-revalidate");
   expect(await badge.text()).toContain("E2E Creator: 1 pick on Indian Food Recommends");
   const light = await request.get("/creator/e2e-creator/badge?theme=light");
-  expect(await light.text()).toContain('fill="#fdfbf7" stroke');
+  expect(await light.text()).toContain('fill="#ffffff" stroke');
   expect((await request.get("/creator/nobody/badge")).status()).toBe(404);
 
   await page.goto("/creator/e2e-creator");

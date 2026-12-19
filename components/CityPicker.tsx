@@ -33,7 +33,7 @@ export function CityPicker({ active, here }: { active: string[]; here?: string }
       <div
         id="city-picker"
         popover="auto"
-        className="m-auto w-[min(26rem,calc(100vw-2rem))] rounded-[var(--radius-step)] bg-paper p-4 text-ink shadow-[0_0_0_2px_var(--color-ink)] backdrop:bg-ink/40"
+        className="m-auto w-[min(26rem,calc(100vw-2rem))] rounded-[var(--radius-step)] bg-paper p-4 text-ink border border-line-strong backdrop:bg-ink/40"
       >
         <p className="type-lid mb-3 text-xl">Choose a city</p>
         <CityTabs active={active} here={here} layout="grid" />

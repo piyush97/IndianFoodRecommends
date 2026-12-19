@@ -39,10 +39,12 @@ export function LidCode({
       }`}
       style={{ background: route.bg, color: route.fg }}
     >
-      <span className={size === "lg" ? "text-sm" : "text-xs"}>{route.code}</span>
+      <span className={`font-mono tracking-normal ${size === "lg" ? "text-sm" : "text-xs"}`}>
+        {route.code}
+      </span>
       <span className={size === "lg" ? "text-4xl" : "text-2xl"}>{creators}</span>
-      <span className="text-xs font-semibold tracking-normal normal-case">{label}</span>
-      {ts && <span className="text-xs font-semibold tracking-normal normal-case">{ts}</span>}
+      <span className="font-mono text-[0.6875rem] font-medium tracking-normal">{label}</span>
+      {ts && <span className="font-mono text-[0.6875rem] font-medium tracking-normal">{ts}</span>}
     </span>
   );
 }

@@ -25,11 +25,11 @@ async function Creators() {
 
   return (
     <>
-      <h1 className="type-lid text-[2.6rem] sm:text-[3.2rem]">Creators</h1>
+      <h1 className="type-lid text-[2.25rem] sm:text-[3rem]">Creators</h1>
       {creators.length === 0 ? (
         <p className="text-muted">No creators yet.</p>
       ) : (
-        <ul className="border-t-2 border-ink">
+        <ul className="border-t border-ink">
           {creators.map((creator) => (
             <li key={creator.slug} className="border-b border-line">
               <Link

@@ -1,44 +1,53 @@
+---
+name: Indian Food Recommends
+analyzedBy: getdesign.md
+source: "https://getdesign.md/design-md/ghost"
+license: "getdesign.md License — https://getdesign.md/license"
+# Distilled from a third-party analysis of Ghost's design language; not affiliated with Ghost.
+---
+
 # Design System: Indian Food Recommends
 
-**Direction:** Dabba Lid Codes — a flat, left-aligned operating list for a phone in daylight, not a SaaS landing page. Same discipline as the PiyushMehta.com Evidence Ledger: flat surfaces, hairline borders, high-contrast neutrals, quiet technical metadata.
+**Direction:** Ghost's type and palette applied to a phone-first ranked list: bold tight Inter headlines, white canvas, Ghost black controls, slate secondary text, one lime accent. Left-aligned and flat; not a marketing page.
 
 ## Palette (`app/globals.css`)
 
-| Role            | Token                           | Value                                                                                                                                                             |
-| --------------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Canvas          | `--color-paper`                 | `#f2eee5` (unbleached cotton, light only)                                                                                                                         |
-| Field / hover   | `.field` / `--color-cloth`      | `#fbf9f4` / `#e8e2d4`                                                                                                                                             |
-| Ink / secondary | `--color-ink` / `--color-muted` | `#1d1a16` (16.2:1 on paper) / `#5c554c` (6.0:1)                                                                                                                   |
-| Hairline        | `--color-line`                  | `#cfc6b4`                                                                                                                                                         |
-| Accent          | `--color-accent`                | `#b8361d` (Delhi vermilion, 5.3:1)                                                                                                                                |
-| City routes     | `--color-route-*`               | Delhi `#b8361d`, Mumbai `#2a6b45`, Kolkata `#e2a823` (ink text), Hyderabad `#2e4a86`, Bengaluru `#6b3a7d`, Chennai `#1f6f78`, Lucknow `#7a4a1d`, Jaipur `#a8336a` |
+| Role                    | Token                                    | Value                                                                                                                                                             |
+| ----------------------- | ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Canvas / field          | `--color-paper` / `--color-field`        | `#ffffff`                                                                                                                                                         |
+| Hover / quiet fill      | `--color-cloth`                          | `#f3f4f6`                                                                                                                                                         |
+| Ink / hover             | `--color-ink` / `--color-ink-hover`      | `#15171a` (18.0:1) / `#2c2f35`                                                                                                                                    |
+| Secondary text          | `--color-muted`                          | `#475569` (7.6:1)                                                                                                                                                 |
+| Hairline / control line | `--color-line` / `--color-line-strong`   | `#e5e7eb` / `#d1d5db`                                                                                                                                             |
+| Accent                  | `--color-accent` on `--color-accent-ink` | lime `#d1ff19`, ink text only (15.4:1); never text on white                                                                                                       |
+| Admin warning           | `--color-danger` / `--color-danger-soft` | `#d73228` / `#fef2f2`                                                                                                                                             |
+| City routes             | `--color-route-*`                        | Delhi `#b8361d`, Mumbai `#2a6b45`, Kolkata `#e2a823` (ink text), Hyderabad `#2e4a86`, Bengaluru `#6b3a7d`, Chennai `#1f6f78`, Lucknow `#7a4a1d`, Jaipur `#a8336a` |
 
-One city, one colour: a route colour appears only on that city's tab, lid tiles and map pins — never decoration or status.
+One city, one colour: a route colour appears only on that city's tab, lid tiles and map pins. Lime marks at most one element per screen (video play tile, creator badge count, text selection).
 
 ## Typography
 
-- **Archivo variable**, one family in two voices. Lid voice: width 62%, weight 800, uppercase, line-height 0.95, zero tracking — headings, wordmark, city tabs, lid tiles, pins; never sentences or buttons.
-- **Body:** Archivo normal width, 1.0625rem / 1.5, `text-rendering: geometricPrecision`.
-- **Metadata:** tabular numerals for counts, ranks and timestamps; system monospace (`font-mono`) for code, URLs and raw technical strings.
+- **Inter variable** with `cv10 cv11 ss01 ss03`. Headlines (`.type-lid`): weight 700, line-height 1.05, tracking -0.025em, sentence case.
+- **Scale:** page H1 2.25rem → 3rem from 640px; secondary H1 2rem; section H2 1.5rem over a 1px ink rule; row heading 1.125rem; body 1rem / 1.5; controls 0.875rem semibold.
+- **Kicker** (`.type-kicker`): 12px bold uppercase, 0.1em tracking, muted. The only uppercase text.
+- **Metadata:** `font-mono` (`ui-monospace, Menlo`) for ranks (`No.N`), lid tile codes and labels, timestamps and raw URLs; tabular numerals everywhere.
 
 ## Surfaces, borders & layout
 
-- Flat surfaces only: 1px `--color-line` hairlines and rules divide rows; 2px ink rules open lists and sections; inset 1.5px strokes read as enamel/field borders.
-- Depth is tonal separation, never blur or offset shadows; no cards on public pages — rows are bands between rules.
-- 4px corners on buttons, fields, tiles and map frames; 44px minimum targets; left-aligned single column, `max-w-3xl` (768px), 16px gutters, 32px section rhythm.
-- List rank is the map pin: `No.N` in the heading is the same N on the pin; approximate pins use a dashed border and say "approximate pin" in text.
+- Flat white canvas; sections separate with a 1px ink rule over the heading and 1px `--color-line` row dividers.
+- Controls use a 1px `--color-line-strong` border that turns ink on hover. No shadows, no gradients, no blur.
+- Radius: 6px on buttons, fields, chips, tiles and the map frame; 12px on map pin images; full circle only on avatars.
+- Left-aligned single column, `max-w-3xl` (768px), 16px gutters, 8px spacing base, 32px between sections; 44px minimum targets.
+- Rank is the pin: `No.N` in the row heading is the same N on the map pin. Approximate pins have a dashed route-colour border and say "approximate pin".
 
 ## Components
 
-- **Buttons:** ink fill primary, 1.5px inset ink stroke secondary; 44px min height, 4px radius; hover darkens/fills cloth; focus 3px ink outline offset 2px.
-- **Fields:** `#fbf9f4` fill, 1.5px line inset stroke, 4px radius; focus thickens stroke to 2.5px ink; vermilion caret.
-- **Lid code:** city code, creator count, "creator(s)", optional video time; flat enamel fill + inset edge; `aria-hidden`, always paired with the same facts in words.
-- **Icons:** 14–16px monochrome inline SVG strokes only where they aid scanning; no decorative emojis.
+- **Buttons:** `.btn-ink` Ghost black with white 14px semibold text (primary). `.btn-line` white with a 1px control line (secondary). `.btn-accent` lime with ink text, at most one per screen.
+- **Fields:** white, 1px control line, 6px radius; focus is a 2px ink outline.
+- **Segments (List/Map, diet, search filters):** one bordered group; active is ink-filled, inactive is muted text with a grey hover.
+- **Lid tile:** flat route colour, bold count, mono city code and "creator(s)" label, optional mono timestamp. `aria-hidden`; the same facts appear in words beside it.
+- **Icons:** 14–20px monochrome inline SVG strokes only where they aid scanning.
 
-## Anti-slop bans
+## Anti-slop bans (kept over Ghost)
 
-- No linear/radial gradients, purple/indigo washes, or `background-clip: text` gradient headings.
-- No glowing `box-shadow` borders, drop shadows, or `backdrop-filter` / `backdrop-blur` glassmorphism.
-- No centered SaaS hero over a 3-column icon-in-tinted-circle feature grid, no uniform rounded marketing cards, no thick colored side-border callout rails.
-- No decorative emojis in headings, buttons, labels or nav; no buzzword copy — state what a control or panel does in plain words.
-- No dark theme; no food or place photos (none are licensed).
+Ghost's marketing patterns are excluded here. No centered 96px hero, colour bands, product-frame bleeds, gradients (forecast panel, pricing fade), shadow ladder, pill chips, rounded plan cards, Georgia pull quotes or per-page pink/amber accents. Also no `backdrop-filter`, glowing borders, gradient text, decorative emojis, thick side-border rails, dark theme, or buzzword copy. State what a control does.

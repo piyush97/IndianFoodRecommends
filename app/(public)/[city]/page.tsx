@@ -70,7 +70,7 @@ async function City({
         </section>
       )}
       <section className="flex flex-col gap-3">
-        <h2 className="type-lid border-b-2 border-ink pb-2 text-[1.75rem]">Most picked places</h2>
+        <h2 className="type-lid border-b border-ink pb-2 text-[1.5rem]">Most picked places</h2>
         <ListMapToggle
           key={diet ?? "all"}
           citySlug={data.city.slug}

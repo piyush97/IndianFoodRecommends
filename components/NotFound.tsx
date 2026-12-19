@@ -6,7 +6,7 @@ const link = "btn btn-line";
 export function NotFound() {
   return (
     <section className="flex flex-col items-start gap-4">
-      <h1 className="type-lid text-[2.2rem]">Page not found</h1>
+      <h1 className="type-lid text-[2rem]">Page not found</h1>
       <p className="text-muted">
         This address has no picks. The place or creator may have been removed, or the link has a
         typo.

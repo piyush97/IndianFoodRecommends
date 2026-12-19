@@ -2,19 +2,18 @@ import type { Metadata, Viewport } from "next";
 import { Analytics as VercelAnalytics } from "@vercel/analytics/next";
 import { Analytics } from "../components/Analytics";
 import { SITE_URL } from "../lib/seo/site";
-import { Archivo } from "next/font/google";
+import { Inter } from "next/font/google";
 import "./globals.css";
 
-// Variable width axis carries both voices: condensed lid codes and normal body.
-const archivo = Archivo({
+// Inter variable: bold tight headlines and regular body from one family (Ghost's type).
+const inter = Inter({
   subsets: ["latin"],
-  axes: ["wdth"],
-  variable: "--font-archivo",
+  variable: "--font-inter",
   display: "swap",
 });
 
-// Paper colour: the phone status bar blends into the page, and the site is light only.
-export const viewport: Viewport = { themeColor: "#f2eee5", colorScheme: "light" };
+// White canvas: the phone status bar blends into the page, and the site is light only.
+export const viewport: Viewport = { themeColor: "#ffffff", colorScheme: "light" };
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -27,7 +26,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-IN" className={archivo.variable}>
+    <html lang="en-IN" className={inter.variable}>
       <body className="min-h-dvh">
         <div className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col px-4">{children}</div>
         <Analytics />
