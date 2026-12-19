@@ -2,8 +2,9 @@ import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import { readOnlySession } from "./guard";
 import * as schema from "./schema";
+import { databaseUrl } from "./url";
 
-const url = process.env.DATABASE_URL;
+const url = databaseUrl(process.env);
 
 // `next build` imports this module without runtime env, so fail on first use,
 // not at import. postgres() connects lazily; the bogus host never resolves.
