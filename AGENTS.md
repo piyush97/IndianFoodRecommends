@@ -18,6 +18,9 @@ decisions and their trade-offs.
 
 - Tests first for behavior changes; database tests use `db/test-db.ts`, not mocks.
   Integration tests truncate tables: never point `DATABASE_URL_TEST` at production.
+- Tests, `pnpm e2e:seed` and `pnpm e2e` run against local Postgres only; `db/local-url.ts`
+  refuses any other host. `.env` names Neon, and its free plan has a transfer quota, so export
+  a local `DATABASE_URL` before `pnpm build` or `pnpm e2e`.
 - Migrations are append-only; `scripts/check-migrations.mjs` rejects blocking indexes,
   type rewrites and `NOT NULL` columns without defaults.
 - Only approved picks are public. Store video ID, creator, place, dish and timestamp; do not

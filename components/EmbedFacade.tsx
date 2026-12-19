@@ -36,11 +36,11 @@ export function EmbedFacade({
         onClick={() => setOpen(true)}
         data-umami-event="play"
         data-umami-event-platform={platform}
-        className="group flex aspect-video w-full flex-col items-center justify-center gap-3 rounded-[var(--radius-step)] bg-ink px-4 text-center font-semibold text-paper"
+        className="group flex aspect-video w-full flex-col items-center justify-center gap-3 rounded-[var(--radius-step)] border border-transparent bg-night px-4 text-center font-semibold text-snow dark:border-line-strong"
       >
         <span
           aria-hidden="true"
-          className="enamel grid size-16 place-items-center bg-accent text-accent-ink transition-colors duration-150 group-hover:bg-paper"
+          className="enamel grid size-16 place-items-center bg-accent text-accent-ink transition-colors duration-150 group-hover:bg-snow"
         >
           <svg width="22" height="22" viewBox="0 0 14 14" fill="currentColor">
             <path d="M3.5 1.8v10.4a.6.6 0 0 0 .9.5l8.2-5.2a.6.6 0 0 0 0-1L4.4 1.3a.6.6 0 0 0-.9.5Z" />

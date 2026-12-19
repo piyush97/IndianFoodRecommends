@@ -2,22 +2,27 @@
 
 /* Ghost-derived tokens: white canvas, Ghost black ink, slate secondary text, one lime accent.
    Route colours stay bound to cities (lid tiles, city tabs, map pins only).
-   Contrast on --color-paper (#ffffff): ink 18.0:1, muted 7.6:1, line is decorative only.
-   Accent lime takes ink text (15.4:1); white on any route colour is at least 5.8:1, ink on
-   Kolkata turmeric 8.4:1. Light only: the use scene is a phone in daylight. */
+   Each token is light-dark(light, dark) and follows the root color-scheme (see @layer base).
+   Light, on paper #ffffff: ink 18.0:1, muted 7.6:1. Dark, on paper #15171a: ink 16.3:1,
+   muted 7.0:1, danger 6.5:1. Lines are decorative only. Accent lime always takes night text
+   (15.4:1); snow on any route colour is at least 5.8:1, night on Kolkata turmeric 8.4:1.
+   Snow and night never change with the scheme: use them where a colour must stay put. */
 @theme {
-  --color-ink: #15171a;
-  --color-ink-hover: #2c2f35;
-  --color-muted: #475569;
-  --color-paper: #ffffff;
-  --color-field: #ffffff;
-  --color-cloth: #f3f4f6;
-  --color-line: #e5e7eb;
-  --color-line-strong: #d1d5db;
+  --color-snow: #ffffff;
+  --color-night: #15171a;
+
+  --color-ink: light-dark(#15171a, #f3f4f6);
+  --color-ink-hover: light-dark(#2c2f35, #d1d5db);
+  --color-muted: light-dark(#475569, #94a3b8);
+  --color-paper: light-dark(#ffffff, #15171a);
+  --color-field: light-dark(#ffffff, #1b1e22);
+  --color-cloth: light-dark(#f3f4f6, #22262b);
+  --color-line: light-dark(#e5e7eb, #2c3036);
+  --color-line-strong: light-dark(#d1d5db, #3f444c);
   --color-accent: #d1ff19;
   --color-accent-ink: #15171a;
-  --color-danger: #d73228;
-  --color-danger-soft: #fef2f2;
+  --color-danger: light-dark(#d73228, #f87171);
+  --color-danger-soft: light-dark(#fef2f2, #2b1615);
 
   /* Route colours: one per city, used on lid codes, city tabs and map pins. */
   --color-route-delhi: #b8361d;
@@ -43,10 +48,30 @@
   --text-3xl: 3rem;
 }
 
+/* `dark:` follows the rendered scheme: a pinned override (the color-scheme meta, set by
+   lib/color-scheme.ts) or else the system preference. CSS alone; no JS class. */
+@custom-variant dark {
+  :root:has(> head > meta[name="color-scheme"][content="dark"]) & {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not(:has(> head > meta[name="color-scheme"][content="light"])) & {
+      @slot;
+    }
+  }
+}
+
 @layer base {
-  html {
-    color-scheme: light;
+  /* Follows the system unless the meta pins a scheme; without JS the meta stays "light dark". */
+  :root {
+    color-scheme: light dark;
     -webkit-text-size-adjust: 100%;
+  }
+  :root:has(> head > meta[name="color-scheme"][content="dark"]) {
+    color-scheme: dark;
+  }
+  :root:has(> head > meta[name="color-scheme"][content="light"]) {
+    color-scheme: light;
   }
 
   body {
@@ -64,10 +89,34 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* MapLibre attribution in the site's voice, small enough to keep pins clear. */
+  /* MapLibre attribution in the site's voice, small enough to keep pins clear. Map controls
+     ship dark icons on white, so they stay light in both schemes. */
   .maplibregl-ctrl-attrib {
     font: 500 11px/1.4 var(--font-sans);
     background: rgb(255 255 255 / 0.9) !important;
+    color: var(--color-night);
+  }
+
+  .maplibregl-popup-content {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    border: 1px solid var(--color-line-strong);
+  }
+  .maplibregl-popup-anchor-top .maplibregl-popup-tip,
+  .maplibregl-popup-anchor-top-left .maplibregl-popup-tip,
+  .maplibregl-popup-anchor-top-right .maplibregl-popup-tip {
+    border-bottom-color: var(--color-line-strong);
+  }
+  .maplibregl-popup-anchor-bottom .maplibregl-popup-tip,
+  .maplibregl-popup-anchor-bottom-left .maplibregl-popup-tip,
+  .maplibregl-popup-anchor-bottom-right .maplibregl-popup-tip {
+    border-top-color: var(--color-line-strong);
+  }
+  .maplibregl-popup-anchor-left .maplibregl-popup-tip {
+    border-right-color: var(--color-line-strong);
+  }
+  .maplibregl-popup-anchor-right .maplibregl-popup-tip {
+    border-left-color: var(--color-line-strong);
   }
 
   .maplibregl-ctrl button,
