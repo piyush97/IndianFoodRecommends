@@ -48,11 +48,11 @@ export async function storyCard({ title, places }: StoryLines) {
           fontSize: 56,
           gap: 18,
           paddingBottom: 24,
-          borderBottom: `5px solid ${OG_COLORS.ink}`,
+          borderBottom: `2px solid ${OG_COLORS.ink}`,
         }}
       >
         <span>Indian Food</span>
-        <span style={{ color: OG_COLORS.accent }}>Recommends</span>
+        <span style={{ color: OG_COLORS.muted }}>Recommends</span>
       </div>
 
       <div style={{ display: "flex", flexDirection: "column", gap: 28, marginTop: 120 }}>
@@ -62,7 +62,7 @@ export async function storyCard({ title, places }: StoryLines) {
         <div
           style={{
             display: "flex",
-            fontFamily: "Archivo Body",
+            fontFamily: "Inter Body",
             fontSize: 44,
             color: OG_COLORS.muted,
           }}
@@ -91,7 +91,7 @@ export async function storyCard({ title, places }: StoryLines) {
                 alignItems: "center",
                 gap: 32,
                 paddingBottom: 28,
-                borderBottom: `3px solid ${OG_COLORS.line}`,
+                borderBottom: `2px solid ${OG_COLORS.line}`,
               }}
             >
               <div
@@ -126,7 +126,7 @@ export async function storyCard({ title, places }: StoryLines) {
                 <div
                   style={{
                     display: "flex",
-                    fontFamily: "Archivo Body",
+                    fontFamily: "Inter Body",
                     fontSize: 34,
                     color: OG_COLORS.muted,
                   }}
@@ -144,8 +144,7 @@ export async function storyCard({ title, places }: StoryLines) {
           ...lid,
           display: "flex",
           fontSize: 48,
-          color: OG_COLORS.accent,
-          textTransform: "none",
+          color: OG_COLORS.muted,
         }}
       >
         {SITE_URL.replace(/^https?:\/\//, "")}

@@ -53,12 +53,12 @@ async function Agree({ params }: Props) {
         sub="Most creators first. Under each creator: what they ordered and the moment in their video."
       />
       {places.length ? (
-        <ol className="border-t-2 border-ink">
+        <ol className="border-t border-ink">
           {places.map((p) => (
             <li key={p.placeSlug} className="border-b border-line py-4">
               <div className="flex items-start gap-3">
                 <div className="min-w-0 flex-1">
-                  <h2 className="type-lid text-[1.65rem]">
+                  <h2 className="type-lid text-[1.375rem]">
                     <Link
                       href={`/${data.city.slug}/place/${p.placeSlug}`}
                       className="decoration-2 underline-offset-4 hover:underline"

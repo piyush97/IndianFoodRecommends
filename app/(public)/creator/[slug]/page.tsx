@@ -48,7 +48,7 @@ async function Creator({ params, searchParams }: Props) {
       <section className="flex flex-col gap-2">
         <div className="flex items-center gap-3">
           <CreatorAvatar name={creator.name} avatarUrl={creator.avatarUrl} size={64} />
-          <h1 className="type-lid text-[2.6rem] sm:text-[3.2rem]">{creator.name}</h1>
+          <h1 className="type-lid text-[2.25rem] sm:text-[3rem]">{creator.name}</h1>
         </div>
         <p className="text-muted">
           {data.total} {data.total === 1 ? "pick" : "picks"}

@@ -11,7 +11,7 @@ const RUNS = 30;
 export default function OpsPage() {
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="type-lid text-[2.2rem]">Ops</h1>
+      <h1 className="type-lid text-[2rem]">Ops</h1>
       <Suspense fallback={<p className="text-muted">Loading runs…</p>}>
         <Runs />
       </Suspense>
@@ -61,7 +61,7 @@ async function Runs() {
         <table className="w-full border-collapse text-sm">
           <caption className="sr-only">The last {RUNS} worker runs</caption>
           <thead>
-            <tr className="border-b-2 border-ink text-left">
+            <tr className="border-b border-ink text-left">
               <th scope="col" className="py-2 pr-3 font-bold">
                 Started
               </th>

@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { CityPicker, CurrentCityPicker } from "../../components/CityPicker";
 import { ListLink } from "../../components/ListLink";
+import { ThemeToggle } from "../../components/ThemeToggle";
 import { cachedCities } from "./data";
 
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
@@ -14,9 +15,9 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
         <div className="flex flex-wrap items-center justify-between gap-x-2">
           <Link
             href="/"
-            className="type-lid min-h-11 content-center text-lg leading-none no-underline sm:text-xl"
+            className="type-lid min-h-11 content-center text-lg leading-none tracking-tight no-underline"
           >
-            Indian Food <span className="text-accent">Recommends</span>
+            Indian Food <span className="text-muted">Recommends</span>
           </Link>
           <div className="flex items-center gap-x-1">
             <Link
@@ -26,6 +27,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
               <SearchIcon />
               <span className="sr-only">Search</span>
             </Link>
+            <ThemeToggle />
             <ListLink />
           </div>
         </div>
@@ -34,7 +36,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
         </Suspense>
       </header>
       <main className="flex min-h-[100dvh] flex-1 flex-col gap-8 pt-4 pb-12">{children}</main>
-      <footer className="flex flex-col gap-2 border-t-2 border-ink py-6 text-sm text-muted">
+      <footer className="flex flex-col gap-2 border-t border-ink py-6 text-sm text-muted">
         <p className="text-ink">
           Every pick links to the food vlogger&apos;s own video. Places rank by how many different
           creators recommend them.

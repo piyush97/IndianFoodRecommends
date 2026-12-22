@@ -106,3 +106,14 @@ night of 2026-12-17. Backup and ingest failed, and the site showed empty lists. 
 had arrived before 2026-12-13. That day the redesign made city pages open on the map (vector
 tiles cached for only 60 seconds), the visible picks grew by about half (2,297 to 3,415), and seven
 deploys each refilled every cache. Rules 2 to 6 above are the fixes.
+
+On 2026-12-18 production moved to a new free Neon project, `fragrant-resonance-31520973`
+(Postgres 18, `ap-southeast-1`, created through the Vercel integration), restored from
+`ifr-20261217T070018Z.dump` with `pg_restore` 19 (`--no-owner --no-privileges -N neon_auth`; the
+app does not use Neon Auth). Row counts matched the dump in all 22 tables, and
+`pg_stat_statements` is enabled there. Writes made on the old project after 02:00 EST on
+2026-12-17 (that night's ingest, any reports or ratings) are not in the new one; the old project,
+`withered-band-75090475`, can be read again after its quota resets.
+
+On Vercel the new project's integration sets `NEWDB_DATABASE_URL` (the old integration still owns
+`DATABASE_URL`), and `db/url.ts` prefers it. Local, CI and the workers set `DATABASE_URL` only.

@@ -46,7 +46,7 @@ export function PickList({
     );
   }
   return (
-    <ol className="border-t-2 border-ink">
+    <ol className="border-t border-ink">
       {cards.map((card, i) => (
         <PlaceRow
           key={`${card.citySlug}-${card.placeSlug}`}
@@ -99,14 +99,16 @@ function PlaceRow({
         style={{ background: route?.bg, color: route?.fg }}
       >
         <span className="text-2xl">{n}</span>
-        <span className="text-[0.625rem] font-semibold tracking-normal normal-case">
+        <span className="font-mono text-[0.625rem] font-medium tracking-normal">
           {n === 1 ? "creator" : "creators"}
         </span>
       </span>
       <div className="min-w-0 flex-1">
-        <Heading className="type-lid text-[1.35rem]">
+        <Heading className="type-lid text-[1.125rem] [overflow-wrap:anywhere]">
           {rank !== null && (
-            <span className="mr-1.5 align-[0.15em] text-xs text-muted tabular-nums">No.{rank}</span>
+            <span className="mr-1.5 align-[0.1em] font-mono text-xs font-medium tracking-normal text-muted">
+              No.{rank}
+            </span>
           )}
           {/* The ::after stretches this link over the whole row, so a tap anywhere opens the place. */}
           <Link

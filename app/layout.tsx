@@ -1,20 +1,26 @@
 import type { Metadata, Viewport } from "next";
 import { Analytics as VercelAnalytics } from "@vercel/analytics/next";
 import { Analytics } from "../components/Analytics";
+import { SCHEME_SCRIPT } from "../lib/color-scheme-script";
 import { SITE_URL } from "../lib/seo/site";
-import { Archivo } from "next/font/google";
+import { Inter } from "next/font/google";
 import "./globals.css";
 
-// Variable width axis carries both voices: condensed lid codes and normal body.
-const archivo = Archivo({
+// Inter variable: bold tight headlines and regular body from one family (Ghost's type).
+const inter = Inter({
   subsets: ["latin"],
-  axes: ["wdth"],
-  variable: "--font-archivo",
+  variable: "--font-inter",
   display: "swap",
 });
 
-// Paper colour: the phone status bar blends into the page, and the site is light only.
-export const viewport: Viewport = { themeColor: "#f2eee5", colorScheme: "light" };
+// The status bar matches the canvas in each system scheme. color-scheme is not set here: the
+// layout writes that meta itself so the toggle script can run right after it.
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#15171a" },
+  ],
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -27,7 +33,13 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-IN" className={archivo.variable}>
+    <html lang="en-IN" className={inter.variable}>
+      <head>
+        {/* "light dark" follows the system; the script swaps in a stored override before
+            first paint (lib/color-scheme.ts). globals.css maps this meta to color-scheme. */}
+        <meta name="color-scheme" content="light dark" suppressHydrationWarning />
+        <script dangerouslySetInnerHTML={{ __html: SCHEME_SCRIPT }} />
+      </head>
       <body className="min-h-dvh">
         <div className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col px-4">{children}</div>
         <Analytics />

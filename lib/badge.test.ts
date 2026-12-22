@@ -25,9 +25,17 @@ describe("badgeSvg", () => {
     const dark = badgeSvg({ name: "X", picks: 3 });
     const light = badgeSvg({ name: "X", picks: 3, theme: "light" });
     expect(dark).toContain(">Featured on Indian Food Recommends</text>");
-    expect(dark).toContain('fill="#1a1614" stroke');
-    expect(light).toContain('fill="#fdfbf7" stroke');
+    expect(dark).toContain('fill="#15171a" stroke');
+    expect(light).toContain('fill="#ffffff" stroke');
     expect(light).not.toEqual(dark);
+  });
+
+  it("puts the count on the lime accent in ink, in both themes", () => {
+    for (const theme of ["dark", "light"] as const) {
+      const svg = badgeSvg({ name: "X", picks: 3, theme });
+      expect(svg).toContain('fill="#d1ff19"');
+      expect(svg).toMatch(/<text x="\d+" y="18" fill="#15171a">3 picks<\/text>/);
+    }
   });
 
   it("has an accessible title", () => {

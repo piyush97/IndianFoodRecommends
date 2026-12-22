@@ -56,12 +56,12 @@ async function Misses() {
                           pattern="\S+"
                           maxLength={80}
                           placeholder="dish slug"
-                          className="min-h-11 w-full max-w-48 rounded-[var(--radius-step)] border border-line bg-paper px-3 text-base focus-visible:outline-2 focus-visible:outline-accent"
+                          className="min-h-11 w-full max-w-48 rounded-[var(--radius-step)] border border-line bg-paper px-3 text-base focus-visible:outline-2 focus-visible:outline-ink"
                         />
                       </label>
                       <button
                         type="submit"
-                        className="min-h-11 rounded-[var(--radius-step)] border border-line px-3 focus-visible:outline-2 focus-visible:outline-accent"
+                        className="min-h-11 rounded-[var(--radius-step)] border border-line px-3 focus-visible:outline-2 focus-visible:outline-ink"
                       >
                         Add alias<span className="sr-only"> for {r.query}</span>
                       </button>

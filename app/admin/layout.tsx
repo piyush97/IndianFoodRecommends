@@ -65,7 +65,7 @@ async function AdminGate({ children }: { children: React.ReactNode }) {
           <span className="text-muted">{email}</span>
           <button
             type="submit"
-            className="min-h-11 rounded-[var(--radius-step)] border border-line px-3 focus-visible:outline-2 focus-visible:outline-accent"
+            className="min-h-11 rounded-[var(--radius-step)] border border-line px-3 focus-visible:outline-2 focus-visible:outline-ink"
           >
             Sign out
           </button>
