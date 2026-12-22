@@ -14,7 +14,7 @@ export default function CreatorsPage() {
 }
 
 const button =
-  "min-h-11 rounded-[var(--radius-step)] border border-line px-3 focus-visible:outline-2 focus-visible:outline-accent";
+  "min-h-11 rounded-[var(--radius-step)] border border-line px-3 focus-visible:outline-2 focus-visible:outline-ink";
 
 async function CandidateList() {
   await requireAdminPage();

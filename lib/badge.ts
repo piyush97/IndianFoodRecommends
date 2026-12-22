@@ -15,10 +15,12 @@ const CHAR_PX = 7.4;
 const PAD = 12;
 
 const LABEL = "Featured on Indian Food Recommends";
-// Left half per theme; the accent half (#fdfbf7 on #9a3412, 7:1) is the same in both.
+// Left half per theme; the accent half (ink #15171a on lime #d1ff19, 15.4:1) is the same in both.
+const INK = "#15171a";
+const ACCENT = "#d1ff19";
 const THEMES = {
-  dark: { bg: "#1a1614", fg: "#fdfbf7" },
-  light: { bg: "#fdfbf7", fg: "#1a1614" },
+  dark: { bg: INK, fg: "#ffffff" },
+  light: { bg: "#ffffff", fg: INK },
 } as const;
 export type BadgeTheme = keyof typeof THEMES;
 
@@ -46,12 +48,12 @@ export function badgeSvg({
   const width = leftW + rightW;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="28" viewBox="0 0 ${width} 28" role="img" aria-label="${title}">
 <title>${title}</title>
-<rect x="0.5" y="0.5" width="${leftW}" height="27" rx="6" fill="${bg}" stroke="#1a1614"/>
-<rect x="${leftW - 6}" width="${rightW + 6}" height="28" rx="6" fill="#9a3412"/>
-<rect x="${leftW - 6}" width="6" height="28" fill="#9a3412"/>
-<g font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="13">
+<rect x="0.5" y="0.5" width="${leftW}" height="27" rx="6" fill="${bg}" stroke="${INK}"/>
+<rect x="${leftW - 6}" width="${rightW + 6}" height="28" rx="6" fill="${ACCENT}"/>
+<rect x="${leftW - 6}" width="6" height="28" fill="${ACCENT}"/>
+<g font-family="Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="13">
 <text x="${PAD}" y="18" fill="${fg}">${LABEL}</text>
-<text x="${leftW + PAD}" y="18" fill="#fdfbf7">${value}</text>
+<text x="${leftW + PAD}" y="18" fill="${INK}">${value}</text>
 </g>
 </svg>`;
 }

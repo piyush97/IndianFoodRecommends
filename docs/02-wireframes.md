@@ -10,7 +10,7 @@ Layout follows content: search first, list + map, proof (video) always one tap a
 ├──────────────────────────────────────┤
 │ What did food vloggers eat in…       │
 │ ┌──────────────────────────────────┐ │
-│ │ 🔍 dish, place or creator        │ │
+│ │ Search dish, place or creator    │ │
 │ └──────────────────────────────────┘ │
 │ City: (Delhi) (Mumbai·soon) (Kolkata·soon)
 │                                      │

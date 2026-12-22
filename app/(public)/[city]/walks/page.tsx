@@ -29,11 +29,11 @@ async function Walks({ params }: Props) {
         sub="Four or five stops with exact map pins, picked by food vloggers."
       />
       {walks.length ? (
-        <ul className="border-t-2 border-ink">
+        <ul className="border-t border-ink">
           {walks.map((w) => (
             <li key={w.slug} className="border-b border-line py-4">
               <Link
-                className="type-lid inline-flex min-h-11 items-center text-[1.65rem] underline"
+                className="type-lid inline-flex min-h-11 items-center text-[1.375rem] underline"
                 href={`/${city}/walk/${w.slug}`}
               >
                 {w.name}

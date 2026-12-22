@@ -108,7 +108,12 @@ test("the current city's tab is marked and the site ships its own icons and mani
   await page.getByRole("button", { name: /^Delhi.*change city$/ }).click();
   const tabs = page.getByRole("navigation", { name: "Cities" });
   await expect(tabs.getByRole("link", { name: /^Delhi/ })).toHaveAttribute("aria-current", "page");
-  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", "#f2eee5");
+  await expect(
+    page.locator('meta[name="theme-color"][media="(prefers-color-scheme: light)"]'),
+  ).toHaveAttribute("content", "#ffffff");
+  await expect(
+    page.locator('meta[name="theme-color"][media="(prefers-color-scheme: dark)"]'),
+  ).toHaveAttribute("content", "#15171a");
 
   const manifest = await request.get("/manifest.webmanifest");
   expect(manifest.ok()).toBe(true);

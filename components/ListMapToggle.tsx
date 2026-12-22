@@ -9,8 +9,7 @@ import { NearMeList } from "./NearMeList";
 import { PickList } from "./PickList";
 import { PlaceMapLazy as PlaceMap } from "./PlaceMapLazy";
 
-const tab =
-  "focus-visible:outline-offset-[-3px] min-h-11 px-3 text-sm font-bold uppercase tracking-wide";
+const tab = "focus-visible:outline-offset-[-3px] min-h-11 px-3 text-sm font-semibold";
 
 /**
  * Map first (wayfinder #158): a short map fitted to the city sits above the list, and "List"
@@ -95,7 +94,7 @@ export function ListMapToggle({
         <div
           role="group"
           aria-label="View"
-          className="inline-flex rounded-[var(--radius-step)] shadow-[inset_0_0_0_1.5px_var(--color-ink)]"
+          className="inline-flex overflow-hidden rounded-[var(--radius-step)] border border-line-strong"
         >
           {(["map", "list"] as const).map((v) => (
             <button
@@ -103,7 +102,7 @@ export function ListMapToggle({
               type="button"
               aria-pressed={view === v}
               onClick={() => setView(v)}
-              className={`${tab} ${view === v ? "bg-ink text-paper" : "text-ink hover:bg-cloth"}`}
+              className={`${tab} ${view === v ? "bg-ink text-paper" : "text-muted hover:bg-cloth hover:text-ink"}`}
             >
               {v === "list" ? "List" : "Map"}
             </button>

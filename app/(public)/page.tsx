@@ -18,7 +18,7 @@ export default function Home() {
   return (
     <>
       <section className="flex flex-col gap-3">
-        <h1 className="type-lid text-[2.5rem] sm:text-[3.6rem]">Where food vloggers say to eat</h1>
+        <h1 className="type-lid text-[2.25rem] sm:text-[3rem]">Where food vloggers say to eat</h1>
         <p className="max-w-prose text-muted">
           Ranked by how many creators picked each place, with the video moment.
         </p>
@@ -55,11 +55,11 @@ async function HomeLists() {
       />
       <HomeNearMe />
       <section className="flex flex-col gap-3">
-        <h2 className="type-lid border-b-2 border-ink pb-2 text-[2rem]">Cities</h2>
+        <h2 className="type-lid border-b border-ink pb-2 text-[1.5rem]">Cities</h2>
         <CityTabs active={cities.map((c) => c.slug)} layout="grid" />
       </section>
       <section className="flex flex-col gap-3">
-        <h2 className="type-lid border-b-2 border-ink pb-2 text-[2rem]">Creators</h2>
+        <h2 className="type-lid border-b border-ink pb-2 text-[1.5rem]">Creators</h2>
         <ChipRow
           label="Most active creators"
           items={creators.slice(0, 12).map((c) => ({

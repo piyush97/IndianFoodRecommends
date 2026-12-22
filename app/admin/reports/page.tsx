@@ -67,7 +67,7 @@ async function ReportQueue() {
                 >
                   <button
                     type="submit"
-                    className="min-h-11 rounded-[var(--radius-step)] border border-line px-3 focus-visible:outline-2 focus-visible:outline-accent"
+                    className="min-h-11 rounded-[var(--radius-step)] border border-line px-3 focus-visible:outline-2 focus-visible:outline-ink"
                   >
                     {label}
                     <span className="sr-only"> for {place.name}</span>
