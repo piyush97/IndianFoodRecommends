@@ -69,6 +69,9 @@ describeDb("getFresh", () => {
       // Same video, place and dish at two moments: one pick, the earliest moment.
       { ...ok, sourceId: 2, placeId: 1, dishId: 1, tsSeconds: 200 },
       { ...ok, sourceId: 2, placeId: 1, dishId: 1, tsSeconds: 60 },
+      // A momentless row for the same video/place/dish must not displace the timed one.
+      // (The dedupe index coalesces NULL ts to -1, so only one null row fits per dish.)
+      { ...ok, sourceId: 2, placeId: 1, dishId: 2 },
       { ...ok, sourceId: 6, placeId: 1, dishId: 1, tsSeconds: 30 },
       { ...ok, sourceId: 3, placeId: 2, dishId: 1 },
       { ...ok, sourceId: 4, placeId: 1, dishId: 1 },
@@ -100,6 +103,11 @@ describeDb("getFresh", () => {
     });
     expect(data?.picks[2]).toMatchObject({ dishName: "Lassi", tsSeconds: 120 });
     expect(data?.picks[3].pickedOn).toBe("2026-10-30");
+  });
+
+  it("keeps the cutoff-day pick when now is midday, not midnight", async () => {
+    const data = await getFresh(db, "delhi", new Date("2026-11-06T12:00:00Z"));
+    expect(data?.picks.map((p) => p.externalId)).toEqual(["undated", "new", "new", "edge"]);
   });
 
   it("falls back to the storage date when the video has no publish date", async () => {

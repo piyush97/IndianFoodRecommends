@@ -8,6 +8,7 @@ import { DietFilter } from "../../../components/DietFilter";
 import { PageHead } from "../../../components/PageHead";
 import { Skeleton } from "../../../components/Skeleton";
 import { CITIES } from "../../../lib/cities";
+import { FRESH_DAYS } from "../../../lib/fresh";
 import { parseDiet } from "../../../lib/diet";
 import { cachedCity, cachedAreas } from "../data";
 import { forBrowser } from "../../../lib/public/for-browser";
@@ -110,7 +111,7 @@ async function City({
           className="inline-flex min-h-11 items-center font-semibold underline"
           href={`/${slug}/fresh`}
         >
-          New picks in the last 7 days
+          New picks in the last {FRESH_DAYS} days
         </Link>
         <Link
           className="inline-flex min-h-11 items-center font-semibold underline"

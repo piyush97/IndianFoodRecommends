@@ -6,9 +6,9 @@ worker already stores. Nothing here needs a new external service, a price, a rat
 a photo. All keep the `DESIGN.md` bans: flat, left-aligned, no gradients, no glass, no
 emoji, no invented hours or statistics.
 
-Status: idea 1 is built (`/[city]/fresh`). The rest are proposals, ordered by how
-much new work they need, not by value. Effort is S (one query or page), M (query plus
-page plus tests), L (worker change).
+Status: idea 1 is built (`/[city]/fresh`). The rest are proposals; the closing section
+says the order to try them. Effort is S (one query or page), M (query plus page plus
+tests), L (worker change).
 
 ## 1. Fresh: new picks in the last 7 days — built
 
@@ -39,7 +39,9 @@ Effort: M.
 
 On a creator page, one line: "X of this creator's Y picks were also picked by another
 creator." A creator who often agrees with others reads as a second source, not a lone
-voice. Reuses the agree count logic over that creator's rows. No new table. Effort: S.
+voice. `getCreator` only queries that creator's rows, so counting picks by other creators
+needs an extra query over place and dish, not just the agree count. No new table.
+Effort: S.
 
 ## 5. Prove it: show the check, not just the pick
 
@@ -94,8 +96,9 @@ creator. Shows whether a dish is a passing video or a standing favourite. Reuses
 - Price, hours or star ratings fetched and shown as fact. Google ratings stay live-only
   and unstored; opening hours stay OSM-sourced and labelled.
 - A photo grid. No licensed photos exist; video embeds load only on click.
-- Hindi UI. `foldDiacritics` and synonyms already make search script-tolerant; a full
-  second language is a translation project, not a standout.
+- Hindi UI. `foldDiacritics` only strips Latin combining marks; Devanagari search works
+  through `SYNONYM_GROUPS` synonyms, not script folding. A full second language is a
+  translation project, not a standout.
 - Accounts or a stored rating. The list is local-first (`lib/eat-list.ts`); adding an
   account would trade the no-cookie promise for a feature nobody asked for.
 

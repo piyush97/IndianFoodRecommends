@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
+import { FRESH_DAYS } from "../lib/fresh";
 import type { PickCard } from "../lib/public/queries";
 import { ChipRow } from "./ChipRow";
 import { ROUTE } from "./LidCode";
@@ -84,7 +85,7 @@ export function HomeCity({ cities }: { cities: HomeCityData[] }) {
           All {home.places} places in {home.city.name}
         </Link>
         <Link href={`/${home.city.slug}/fresh`} className="btn btn-line">
-          New picks in the last 7 days
+          New picks in the last {FRESH_DAYS} days
         </Link>
       </div>
     </section>
