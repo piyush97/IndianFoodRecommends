@@ -79,9 +79,14 @@ export function HomeCity({ cities }: { cities: HomeCityData[] }) {
         headingLevel={3}
         emptyText={`No picks yet for ${home.city.name}.`}
       />
-      <Link href={`/${home.city.slug}`} className="btn btn-ink self-start">
-        All {home.places} places in {home.city.name}
-      </Link>
+      <div className="flex flex-wrap gap-3">
+        <Link href={`/${home.city.slug}`} className="btn btn-ink">
+          All {home.places} places in {home.city.name}
+        </Link>
+        <Link href={`/${home.city.slug}/fresh`} className="btn btn-line">
+          New picks in the last 7 days
+        </Link>
+      </div>
     </section>
   );
 }
