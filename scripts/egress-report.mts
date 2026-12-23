@@ -60,11 +60,16 @@ try {
   const largest = async (name: string, read: (city: string) => Promise<unknown>) => {
     const each = [];
     for (const city of cities) each.push(await measure(name, () => read(city)));
+    if (each.length === 0) return null; // no active cities yet (fresh seed)
     return each.reduce((a, b) => (b.bytes > a.bytes ? b : a));
   };
-  measurements.push(await largest("city (largest)", (c) => getCity(db, c)));
-  measurements.push(await largest("agree (largest)", (c) => getAgree(db, c)));
-  measurements.push(await largest("fresh (largest)", (c) => getFresh(db, c)));
+  for (const m of [
+    await largest("city (largest)", (c) => getCity(db, c)),
+    await largest("agree (largest)", (c) => getAgree(db, c)),
+    await largest("fresh (largest)", (c) => getFresh(db, c)),
+  ]) {
+    if (m) measurements.push(m);
+  }
   measurements.push(await measure("sitemap", () => sitemapPaths(db)));
 
   const readings = evaluate(measurements);

@@ -13,6 +13,8 @@ export const BUDGETS_BYTES = {
   "home (every city)": 340_000,
   "city (largest)": 490_000,
   "agree (largest)": 155_000,
+  // Measured 2026-12-23 on a synthetic week: ~940 B per pick; 80 KB covers ~50 picks with headroom.
+  "fresh (largest)": 80_000,
   sitemap: 760_000,
 } as const;
 
