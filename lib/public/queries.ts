@@ -402,6 +402,96 @@ export async function getAgree(db: Db, citySlug: string, now = new Date()) {
   return { city: { slug: city.slug, name: city.name }, places };
 }
 
+/** Window for `/[city]/fresh`: picks from the last week, by video publish date (or storage date). */
+export const FRESH_DAYS = 7;
+
+export function freshCutoff(now: Date, days: number): Date {
+  // `publishedOn` is a date, so `pickedAt` is midnight UTC. Floor to the start of that UTC day,
+  // or a video dated on the cutoff day would drop out at any time after midnight.
+  const d = new Date(now.getTime() - days * 86_400_000);
+  return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+}
+
+/** Headline for `/[city]/fresh`; `n` is the live count of picks in the window. */
+export function freshTitle(n: number, city: string, days: number): string {
+  return `${n} new ${n === 1 ? "pick" : "picks"} in ${city} in the last ${days} ${days === 1 ? "day" : "days"}`;
+}
+
+export type FreshPick = {
+  placeSlug: string;
+  placeName: string;
+  locality: string | null;
+  approx: boolean;
+  creatorSlug: string;
+  creatorName: string;
+  creatorAvatarUrl: string | null;
+  dishName: string;
+  platform: Platform;
+  externalId: string;
+  tsSeconds: number | null;
+  /** Video publish date (midnight UTC), or the storage date, YYYY-MM-DD. */
+  pickedOn: string;
+};
+
+/**
+ * Individual picks from the last `days`, newest first. One row per pick, not per place: a place
+ * already on the ranked list still shows when a creator picks it again, with that creator's own
+ * dish and video moment. `visibleRows` already drops pending, opted-out and closed picks.
+ */
+export async function getFresh(
+  db: Db,
+  citySlug: string,
+  now = new Date(),
+  days: number = FRESH_DAYS,
+) {
+  const city = await findCity(db, citySlug);
+  if (!city) return null;
+  const cutoff = freshCutoff(now, days);
+  // Filter in SQL: a city has thousands of rows, and this page only needs one week of them.
+  const rows = await visibleRows(
+    db,
+    {},
+    eq(schema.places.cityId, city.id),
+    // ISO string, not a Date: postgres-js would serialise a Date in the server's local time.
+    sql`coalesce(${schema.sources.publishedOn}::timestamp at time zone 'UTC', ${schema.recommendations.createdAt}) >= ${cutoff.toISOString()}::timestamptz`,
+  );
+  // One row per video, place and dish: `recs_dedupe_uk` allows several moments for the same
+  // dish, but the list shows one pick. Keep the earliest moment, as `getAgree` does.
+  const byKey = new Map<string, FreshPick>();
+  for (const r of rows) {
+    const pick: FreshPick = {
+      placeSlug: r.placeSlug,
+      placeName: r.placeName,
+      locality: r.locality,
+      approx: r.approx,
+      creatorSlug: r.creatorSlug,
+      creatorName: r.creatorName,
+      creatorAvatarUrl: r.creatorAvatarUrl,
+      dishName: r.dishName,
+      platform: r.platform,
+      externalId: r.externalId,
+      tsSeconds: r.tsSeconds,
+      pickedOn: r.pickedAt.toISOString().slice(0, 10),
+    };
+    const key = `${r.externalId}|${r.placeSlug}|${r.dishName}`;
+    const kept = byKey.get(key);
+    if (
+      !kept ||
+      (pick.tsSeconds !== null && (kept.tsSeconds === null || pick.tsSeconds < kept.tsSeconds))
+    ) {
+      byKey.set(key, pick);
+    }
+  }
+  const picks = [...byKey.values()].sort(
+    (a, b) =>
+      b.pickedOn.localeCompare(a.pickedOn) ||
+      a.placeName.localeCompare(b.placeName) ||
+      a.dishName.localeCompare(b.dishName) ||
+      a.externalId.localeCompare(b.externalId),
+  );
+  return { city: { slug: city.slug, name: city.name }, picks, windowDays: days };
+}
+
 export async function getCity(db: Db, citySlug: string, now = new Date(), diet?: DietFilter) {
   const city = await findCity(db, citySlug);
   if (!city) return null;

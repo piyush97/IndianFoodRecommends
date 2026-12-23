@@ -10,6 +10,7 @@ import {
   getCity,
   getCreator,
   getDishInCity,
+  getFresh,
   getHome,
   getListCards,
   getPlace,
@@ -59,6 +60,15 @@ export async function cachedAgree(city: string) {
   cacheLife("days");
   cacheTag("public", `city:${city}`);
   return getAgree(db, city);
+}
+
+export async function cachedFresh(city: string) {
+  "use cache: remote";
+  // Hours, not days: the window moves with the clock, so a day-old entry can claim picks
+  // are fresh when they are not. The worker still revalidates `public` after each run.
+  cacheLife("hours");
+  cacheTag("public", `city:${city}`);
+  return getFresh(db, city);
 }
 
 export async function cachedDish(city: string, dish: string) {

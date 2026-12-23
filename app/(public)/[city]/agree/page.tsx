@@ -61,7 +61,7 @@ async function Agree({ params }: Props) {
                   <h2 className="type-lid text-[1.375rem]">
                     <Link
                       href={`/${data.city.slug}/place/${p.placeSlug}`}
-                      className="decoration-2 underline-offset-4 hover:underline"
+                      className="inline-flex min-h-11 items-center decoration-2 underline-offset-4 hover:underline"
                     >
                       {p.placeName}
                     </Link>
