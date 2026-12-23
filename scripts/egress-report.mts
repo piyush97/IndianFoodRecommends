@@ -7,7 +7,14 @@ import net from "node:net";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import { evaluate, formatReport, type Measurement } from "../lib/egress";
-import { getAgree, getAllCards, getCity, getHome, listActiveCities } from "../lib/public/queries";
+import {
+  getAgree,
+  getAllCards,
+  getCity,
+  getFresh,
+  getHome,
+  listActiveCities,
+} from "../lib/public/queries";
 import { loadFingerprint, loadIndex } from "../lib/seo/known-paths";
 import { sitemapPaths } from "../lib/seo/sitemap";
 import * as schema from "../db/schema";
@@ -57,6 +64,7 @@ try {
   };
   measurements.push(await largest("city (largest)", (c) => getCity(db, c)));
   measurements.push(await largest("agree (largest)", (c) => getAgree(db, c)));
+  measurements.push(await largest("fresh (largest)", (c) => getFresh(db, c)));
   measurements.push(await measure("sitemap", () => sitemapPaths(db)));
 
   const readings = evaluate(measurements);

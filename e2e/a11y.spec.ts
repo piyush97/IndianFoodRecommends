@@ -7,6 +7,7 @@ const PAGES = [
   "/delhi/chole-bhature",
   "/delhi/place/chache-di-hatti",
   "/delhi/agree",
+  "/delhi/fresh",
   "/creator/e2e-creator",
   "/search?q=chole",
   "/search?q=zzzz",

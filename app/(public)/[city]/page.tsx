@@ -108,6 +108,12 @@ async function City({
         </Link>
         <Link
           className="inline-flex min-h-11 items-center font-semibold underline"
+          href={`/${slug}/fresh`}
+        >
+          New picks in the last 7 days
+        </Link>
+        <Link
+          className="inline-flex min-h-11 items-center font-semibold underline"
           href={`/${slug}/walks`}
         >
           Food walks

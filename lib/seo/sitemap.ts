@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import type { Db } from "../../db";
+import { FRESH_DAYS } from "../public/queries";
 import { getWalks } from "../public/spatial";
 
 type Entry = { path: string; lastModified: Date };
@@ -9,7 +10,9 @@ export async function sitemapPaths(db: Db): Promise<Entry[]> {
   const rows = (await db.execute(sql`
     with visible as (
       select ci.slug as city, d.slug as dish, p.slug as place, c.slug as creator,
-             coalesce(r.reviewed_at, r.created_at) as at, p.geom, p.city_id
+             coalesce(r.reviewed_at, r.created_at) as at,
+             coalesce(s.published_on::timestamp at time zone 'UTC', r.created_at) as picked,
+             p.geom, p.city_id
       from recommendations r
       join sources s on s.id = r.source_id
       join creators c on c.id = s.creator_id
@@ -23,7 +26,9 @@ export async function sitemapPaths(db: Db): Promise<Entry[]> {
     union all select '/about', max(at) from visible
     union all select '/submit', max(at) from visible
     union all select '/' || city, max(at) from visible group by city
-    union all select '/' || city || '/agree', max(at) from visible
+    union all select '/' || city || '/fresh', max(at) from visible
+    where picked >= now() - make_interval(days => ${FRESH_DAYS}) group by city
+  union all select '/' || city || '/agree', max(at) from visible
       where (city, place) in (select city, place from visible group by city, place
         having count(distinct creator) >= 2)
       group by city

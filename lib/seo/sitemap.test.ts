@@ -80,6 +80,8 @@ describeDb("sitemapPaths", () => {
     expect(paths).not.toContain("/delhi/area/empty");
     // Place a has two videos from one creator: not enough for the agree page.
     expect(paths).not.toContain("/delhi/agree");
+    // Undated picks fall back to their storage date, which is inside the fresh window.
+    expect(paths).toContain("/delhi/fresh");
     expect(new Set(paths).size).toBe(paths.length);
   });
 
