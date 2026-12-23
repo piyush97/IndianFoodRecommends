@@ -44,7 +44,7 @@ async function Fresh({ params }: Props) {
             const ts = formatTs(p.tsSeconds);
             return (
               <li
-                key={`${p.externalId}-${p.placeSlug}-${p.dishName}`}
+                key={`${p.platform}|${p.externalId}|${p.placeSlug}|${p.dishName}`}
                 className="border-b border-line py-4"
               >
                 <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">

@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
+import { FRESH_DAYS } from "../lib/fresh";
 import type { PickCard } from "../lib/public/queries";
 import { ChipRow } from "./ChipRow";
 import { ROUTE } from "./LidCode";
@@ -79,9 +80,14 @@ export function HomeCity({ cities }: { cities: HomeCityData[] }) {
         headingLevel={3}
         emptyText={`No picks yet for ${home.city.name}.`}
       />
-      <Link href={`/${home.city.slug}`} className="btn btn-ink self-start">
-        All {home.places} places in {home.city.name}
-      </Link>
+      <div className="flex flex-wrap gap-3">
+        <Link href={`/${home.city.slug}`} className="btn btn-ink">
+          All {home.places} places in {home.city.name}
+        </Link>
+        <Link href={`/${home.city.slug}/fresh`} className="btn btn-line">
+          New picks in the last {FRESH_DAYS} days
+        </Link>
+      </div>
     </section>
   );
 }

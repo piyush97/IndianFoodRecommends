@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import type { Db } from "../../db";
-import { FRESH_DAYS } from "../public/queries";
+import { FRESH_DAYS } from "../fresh";
 import { getWalks } from "../public/spatial";
 
 type Entry = { path: string; lastModified: Date };
@@ -27,8 +27,9 @@ export async function sitemapPaths(db: Db): Promise<Entry[]> {
     union all select '/submit', max(at) from visible
     union all select '/' || city, max(at) from visible group by city
     union all select '/' || city || '/fresh', max(at) from visible
-    where picked >= now() - make_interval(days => ${FRESH_DAYS}) group by city
-  union all select '/' || city || '/agree', max(at) from visible
+    where picked >= date_trunc('day', now() at time zone 'UTC') at time zone 'UTC'
+      - make_interval(days => ${FRESH_DAYS}) group by city
+    union all select '/' || city || '/agree', max(at) from visible
       where (city, place) in (select city, place from visible group by city, place
         having count(distinct creator) >= 2)
       group by city

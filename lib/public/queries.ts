@@ -1,3 +1,4 @@
+import { FRESH_DAYS } from "../fresh";
 import { and, eq, inArray, ne, sql, type SQL } from "drizzle-orm";
 import { schema, type Db } from "../../db";
 import type { Platform } from "./links";
@@ -402,8 +403,7 @@ export async function getAgree(db: Db, citySlug: string, now = new Date()) {
   return { city: { slug: city.slug, name: city.name }, places };
 }
 
-/** Window for `/[city]/fresh`: picks from the last week, by video publish date (or storage date). */
-export const FRESH_DAYS = 7;
+export { FRESH_DAYS };
 
 export function freshCutoff(now: Date, days: number): Date {
   // `publishedOn` is a date, so `pickedAt` is midnight UTC. Floor to the start of that UTC day,
@@ -456,7 +456,7 @@ export async function getFresh(
     sql`coalesce(${schema.sources.publishedOn}::timestamp at time zone 'UTC', ${schema.recommendations.createdAt}) >= ${cutoff.toISOString()}::timestamptz`,
   );
   // One row per video, place and dish: `recs_dedupe_uk` allows several moments for the same
-  // dish, but the list shows one pick. Keep the earliest moment, as `getAgree` does.
+  // dish, but the list shows one pick. Keep the earliest moment.
   const byKey = new Map<string, FreshPick>();
   for (const r of rows) {
     const pick: FreshPick = {
@@ -473,7 +473,8 @@ export async function getFresh(
       tsSeconds: r.tsSeconds,
       pickedOn: r.pickedAt.toISOString().slice(0, 10),
     };
-    const key = `${r.externalId}|${r.placeSlug}|${r.dishName}`;
+    // `sources` is unique on (platform, external_id), so the key needs both.
+    const key = `${r.platform}|${r.externalId}|${r.placeSlug}|${r.dishSlug}`;
     const kept = byKey.get(key);
     if (
       !kept ||
