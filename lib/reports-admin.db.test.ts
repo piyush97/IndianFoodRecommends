@@ -131,7 +131,8 @@ describeDb("reports admin", () => {
       await report(3, { ipHash: "h1", createdAt: daysAgo(10) });
       await report(3, { ipHash: "h2", createdAt: daysAgo(11) });
       await report(3, { ipHash: "h3", createdAt: daysAgo(12) });
-      const out = await openReports(db);
+      // pass `now` so the 60-day flag window is anchored to the fixture dates, not the wall clock
+      const out = await openReports(db, now);
       expect(out.map((o) => [o.place.slug, o.flagged])).toEqual([
         ["c", true],
         ["a", false],
